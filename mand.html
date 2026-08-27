@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width,initial-scale=1"
+    >
+
+    <title>MandStrike Test</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: #111;
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                #202020;
+        }
+
+        .battle {
+            position: relative;
+
+            width: min(100vw, 100vh * 1.45);
+            aspect-ratio: 1.45;
+
+            overflow: hidden;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    #8bc5e7 0%,
+                    #d6edf5 53%,
+                    #8aaf72 54%,
+                    #638253 100%
+                );
+
+            border: 5px solid #222;
+
+            image-rendering: pixelated;
+        }
+
+        /* ==============================
+           BACKGROUND
+        ============================== */
+
+        .sky {
+            position: absolute;
+            inset: 0 0 42% 0;
+
+            background:
+                radial-gradient(
+                    ellipse at 20% 30%,
+                    rgba(255,255,255,.7),
+                    transparent 18%
+                ),
+                radial-gradient(
+                    ellipse at 75% 20%,
+                    rgba(255,255,255,.5),
+                    transparent 20%
+                ),
+                linear-gradient(
+                    #8ec9e9,
+                    #d8edf4
+                );
+        }
+
+        .ground {
+            position: absolute;
+
+            left: 0;
+            right: 0;
+            bottom: 0;
+
+            height: 48%;
+
+            background:
+                repeating-linear-gradient(
+                    135deg,
+                    #66845a 0,
+                    #66845a 8px,
+                    #719264 8px,
+                    #719264 16px
+                );
+        }
+
+        .enemy-platform,
+        .player-platform {
+            position: absolute;
+
+            border-radius: 50%;
+
+            background:
+                rgba(45, 55, 40, .28);
+
+            filter: blur(1px);
+        }
+
+        .enemy-platform {
+            width: 42%;
+            height: 11%;
+
+            right: 7%;
+            top: 38%;
+        }
+
+        .player-platform {
+            width: 50%;
+            height: 13%;
+
+            left: 4%;
+            bottom: 27%;
+        }
+
+        /* ==============================
+           CREATURES
+        ============================== */
+
+        .creature {
+            position: absolute;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-weight: 900;
+
+            color: white;
+
+            text-shadow:
+                2px 2px 0 #222,
+                -1px -1px 0 #222;
+
+            user-select: none;
+        }
+
+        .enemy-creature {
+            width: 105px;
+            height: 105px;
+
+            right: 17%;
+            top: 23%;
+
+            border-radius: 48% 52% 45% 55%;
+
+            background:
+                #6d7180;
+
+            border: 5px solid #41434c;
+
+            transform:
+                rotate(-7deg);
+        }
+
+        .player-creature {
+            width: 120px;
+            height: 120px;
+
+            left: 16%;
+            bottom: 30%;
+
+            border-radius: 55% 45% 50% 50%;
+
+            background:
+                #c7b15e;
+
+            border: 5px solid #75652d;
+
+            transform:
+                rotate(8deg);
+        }
+
+        .eye {
+            position: absolute;
+
+            width: 13px;
+            height: 13px;
+
+            border-radius: 50%;
+
+            background: #111;
+        }
+
+        .eye.left {
+            left: 30%;
+            top: 35%;
+        }
+
+        .eye.right {
+            right: 30%;
+            top: 35%;
+        }
+
+        /* ==============================
+           STATUS BOX
+        ============================== */
+
+        .status {
+            position: absolute;
+
+            width: 36%;
+
+            padding: 10px 13px;
+
+            background:
+                rgba(247, 247, 239, .94);
+
+            border:
+                3px solid #303030;
+
+            border-radius: 8px;
+
+            box-shadow:
+                4px 4px 0 rgba(0,0,0,.2);
+        }
+
+        .enemy-status {
+            right: 5%;
+            top: 8%;
+        }
+
+        .player-status {
+            left: 5%;
+            bottom: 7%;
+        }
+
+        .status-top {
+            display: flex;
+
+            justify-content: space-between;
+
+            font-weight: bold;
+
+            font-size: clamp(12px, 2vw, 18px);
+        }
+
+        .level {
+            font-size: .75em;
+        }
+
+        .hp-row {
+            display: flex;
+
+            align-items: center;
+
+            gap: 6px;
+
+            margin-top: 6px;
+        }
+
+        .hp-label {
+            font-size: 10px;
+
+            font-weight: bold;
+        }
+
+        .hp-bar {
+            flex: 1;
+
+            height: 9px;
+
+            padding: 1px;
+
+            border-radius: 5px;
+
+            background: #333;
+        }
+
+        .hp-fill {
+            width: 100%;
+            height: 100%;
+
+            border-radius: 4px;
+
+            background: #55b95a;
+
+            transition:
+                width .25s ease;
+        }
+
+        .hp-fill.low {
+            background: #e0b34b;
+        }
+
+        .hp-fill.critical {
+            background: #d65353;
+        }
+
+        .hp-number {
+            margin-top: 4px;
+
+            text-align: right;
+
+            font-family: monospace;
+
+            font-size: 12px;
+        }
+
+        /* ==============================
+           INTENT
+        ============================== */
+
+        .intent {
+            position: absolute;
+
+            right: 5%;
+            top: 21%;
+
+            padding: 5px 10px;
+
+            border-radius: 6px;
+
+            background:
+                rgba(80, 25, 25, .88);
+
+            color: white;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            animation:
+                intentPulse 1s infinite;
+        }
+
+        @keyframes intentPulse {
+            0%,100% {
+                opacity: .8;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ==============================
+           BATTLE MESSAGE
+        ============================== */
+
+        .message {
+            position: absolute;
+
+            left: 4%;
+            right: 4%;
+            bottom: 2%;
+
+            height: 19%;
+
+            padding: 12px 16px;
+
+            border:
+                3px solid #282828;
+
+            border-radius: 8px;
+
+            background:
+                rgba(250,250,244,.96);
+
+            font-size:
+                clamp(12px, 2vw, 17px);
+
+            line-height: 1.35;
+
+            z-index: 20;
+        }
+
+        /* ==============================
+           COMMAND PANEL
+        ============================== */
+
+        .commands {
+            position: absolute;
+
+            right: 4%;
+            bottom: 2%;
+
+            width: 43%;
+            height: 19%;
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 3px;
+
+            padding: 4px;
+
+            border:
+                3px solid #282828;
+
+            border-radius: 8px;
+
+            background:
+                #f4f4ed;
+
+            z-index: 30;
+        }
+
+        .command {
+            border: 0;
+
+            background:
+                #deded5;
+
+            color: #202020;
+
+            font-size:
+                clamp(11px, 1.8vw, 16px);
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .command:hover {
+            background: #fff;
+        }
+
+        .command:active {
+            background: #bbb;
+        }
+
+        .command:disabled {
+            opacity: .4;
+
+            cursor: default;
+        }
+
+        /* ==============================
+           LOG
+        ============================== */
+
+        .log {
+            position: absolute;
+
+            left: 3%;
+            top: 3%;
+
+            width: 27%;
+
+            max-height: 24%;
+
+            overflow: hidden;
+
+            padding: 7px;
+
+            background:
+                rgba(0,0,0,.55);
+
+            color: white;
+
+            font-family: monospace;
+
+            font-size: 10px;
+
+            pointer-events: none;
+
+            z-index: 50;
+        }
+
+        .log div {
+            margin: 2px 0;
+        }
+
+        /* ==============================
+           FADE
+        ============================== */
+
+        .fade {
+            position: absolute;
+
+            inset: 0;
+
+            background: black;
+
+            opacity: 0;
+
+            pointer-events: none;
+
+            transition:
+                opacity .3s;
+
+            z-index: 100;
+        }
+
+        .fade.active {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div class="battle">
+
+        <div class="sky"></div>
+        <div class="ground"></div>
+
+        <div class="enemy-platform"></div>
+        <div class="player-platform"></div>
+
+
+        <!-- ENEMY -->
+
+        <div class="creature enemy-creature">
+            PH
+            <span class="eye left"></span>
+            <span class="eye right"></span>
+        </div>
+
+
+        <!-- PLAYER -->
+
+        <div class="creature player-creature">
+            G
+            <span class="eye left"></span>
+            <span class="eye right"></span>
+        </div>
+
+
+        <!-- ENEMY STATUS -->
+
+        <div class="status enemy-status">
+
+            <div class="status-top">
+
+                <span id="enemyName">
+                    Phantom
+                </span>
+
+                <span class="level">
+                    Lv. 12
+                </span>
+
+            </div>
+
+            <div class="hp-row">
+
+                <span class="hp-label">
+                    HP
+                </span>
+
+                <div class="hp-bar">
+                    <div
+                        id="enemyHp"
+                        class="hp-fill"
+                    ></div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PLAYER STATUS -->
+
+        <div class="status player-status">
+
+            <div class="status-top">
+
+                <span id="playerName">
+                    Geny
+                </span>
+
+                <span class="level">
+                    Lv. 12
+                </span>
+
+            </div>
+
+            <div class="hp-row">
+
+                <span class="hp-label">
+                    HP
+                </span>
+
+                <div class="hp-bar">
+                    <div
+                        id="playerHp"
+                        class="hp-fill"
+                    ></div>
+                </div>
+
+            </div>
+
+            <div
+                id="playerHpNumber"
+                class="hp-number"
+            >
+                100 / 100
+            </div>
+
+        </div>
+
+
+        <!-- INTENT -->
+
+        <div
+            id="intent"
+            class="intent"
+        >
+            ⚠ ATTACK
+        </div>
+
+
+        <!-- DEBUG LOG -->
+
+        <div
+            id="log"
+            class="log"
+        ></div>
+
+
+        <!-- MESSAGE -->
+
+        <div
+            id="message"
+            class="message"
+        >
+            What will Geny do?
+        </div>
+
+
+        <!-- COMMANDS -->
+
+        <div
+            id="commands"
+            class="commands"
+        >
+
+            <button
+                class="command"
+                data-action="attack"
+            >
+                FIGHT
+            </button>
+
+            <button
+                class="command"
+                data-action="break"
+            >
+                BREAK
+            </button>
+
+            <button
+                class="command"
+                data-action="guard"
+            >
+                GUARD
+            </button>
+
+            <button
+                class="command"
+                data-action="heal"
+            >
+                RECOVER
+            </button>
+
+        </div>
+
+
+        <div
+            id="fade"
+            class="fade"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+import {
+    MandStrikeEngine
+} from "./mandstrike/MandStrikeEngine.js";
+
+
+/*
+ * ============================================================
+ * ENGINE
+ * ============================================================
+ */
+
+const engine =
+    new MandStrikeEngine({
+        guardMultiplier: .5
+    });
+
+
+/*
+ * ============================================================
+ * ACTION DATA
+ * ============================================================
+ */
+
+engine.registerAction({
+
+    id: "attack",
+
+    name: "Attack",
+
+    cost: 1,
+
+    type: "attack",
+
+    power: 10
+
+});
+
+
+engine.registerAction({
+
+    id: "break",
+
+    name: "Break",
+
+    cost: 1,
+
+    type: "break"
+
+});
+
+
+engine.registerAction({
+
+    id: "guard",
+
+    name: "Guard",
+
+    cost: 1,
+
+    type: "guard"
+
+});
+
+
+engine.registerAction({
+
+    id: "heal",
+
+    name: "Recover",
+
+    cost: 1,
+
+    type: "heal",
+
+    power: 15
+
+});
+
+
+/*
+ * ============================================================
+ * DOM
+ * ============================================================
+ */
+
+const message =
+    document.querySelector("#message");
+
+const log =
+    document.querySelector("#log");
+
+const intent =
+    document.querySelector("#intent");
+
+const playerHp =
+    document.querySelector("#playerHp");
+
+const enemyHp =
+    document.querySelector("#enemyHp");
+
+const playerHpNumber =
+    document.querySelector(
+        "#playerHpNumber"
+    );
+
+const buttons =
+    document.querySelectorAll(
+        ".command"
+    );
+
+const fade =
+    document.querySelector("#fade");
+
+
+/*
+ * ============================================================
+ * BATTLE
+ * ============================================================
+ */
+
+engine.start({
+
+    actors: [
+
+        {
+            id: "geny",
+
+            name: "Geny",
+
+            hp: 100,
+
+            maxHp: 100,
+
+            attack: 15,
+
+            defense: 8,
+
+            speed: 10,
+
+            actions: 2,
+
+            maxActions: 2
+        }
+
+    ],
+
+
+    enemies: [
+
+        {
+            id: "phantom",
+
+            name: "Phantom",
+
+            hp: 120,
+
+            maxHp: 120,
+
+            attack: 18,
+
+            defense: 10,
+
+            speed: 8,
+
+            intent: {
+
+                type: "attack",
+
+                target: "geny",
+
+                action: "attack",
+
+                power: 12
+
+            }
+        }
+
+    ]
+
+});
+
+
+/*
+ * ============================================================
+ * RENDER
+ * ============================================================
+ */
+
+function render() {
+
+    const state =
+        engine.state;
+
+
+    const player =
+        state.getActor("geny");
+
+    const enemy =
+        state.getEnemy("phantom");
+
+
+    /*
+     * HP
+     */
+
+    const playerPercent =
+        Math.max(
+            0,
+            player.hp /
+            player.maxHp *
+            100
+        );
+
+
+    const enemyPercent =
+        Math.max(
+            0,
+            enemy.hp /
+            enemy.maxHp *
+            100
+        );
+
+
+    playerHp.style.width =
+        `${playerPercent}%`;
+
+    enemyHp.style.width =
+        `${enemyPercent}%`;
+
+
+    playerHpNumber.textContent =
+        `${player.hp} / ${player.maxHp}`;
+
+
+    updateHpColor(
+        playerHp,
+        playerPercent
+    );
+
+    updateHpColor(
+        enemyHp,
+        enemyPercent
+    );
+
+
+    /*
+     * Intent
+     */
+
+    if (enemy.intent) {
+
+        const type =
+            enemy.intent.type
+                .toUpperCase();
+
+        intent.textContent =
+            `⚠ ${type}`;
+
+        intent.style.display =
+            "block";
+
+    } else {
+
+        intent.style.display =
+            "none";
+
+    }
+
+
+    /*
+     * Actions
+     */
+
+    if (
+        state.phase === "player"
+        &&
+        player.hp > 0
+    ) {
+
+        enableCommands();
+
+        message.textContent =
+            `What will ${player.name} do? ` +
+            `  Action: ${player.actions}`;
+
+    } else {
+
+        disableCommands();
+
+    }
+
+
+    /*
+     * Battle over
+     */
+
+    if (
+        state.phase === "end"
+    ) {
+
+        disableCommands();
+
+        if (
+            state.winner === "actors"
+        ) {
+
+            message.textContent =
+                "You won the battle!";
+
+        } else {
+
+            message.textContent =
+                "You lost the battle.";
+
+        }
+    }
+
+
+    /*
+     * Log
+     */
+
+    renderLog();
+}
+
+
+function updateHpColor(
+    element,
+    percentage
+) {
+
+    element.classList.remove(
+        "low",
+        "critical"
+    );
+
+
+    if (percentage <= 25) {
+
+        element.classList.add(
+            "critical"
+        );
+
+    } else if (
+        percentage <= 50
+    ) {
+
+        element.classList.add(
+            "low"
+        );
+    }
+}
+
+
+function renderLog() {
+
+    const entries =
+        engine.state.log
+            .slice(-6);
+
+
+    log.innerHTML =
+        entries
+            .map(
+                entry =>
+                    `<div>
+                        T${entry.turn} >
+                        ${entry.message}
+                    </div>`
+            )
+            .join("");
+}
+
+
+/*
+ * ============================================================
+ * COMMAND
+ * ============================================================
+ */
+
+buttons.forEach(
+    button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                const actionId =
+                    button.dataset.action;
+
+
+                const player =
+                    engine.state
+                        .getActor("geny");
+
+
+                const enemy =
+                    engine.state
+                        .getEnemy("phantom");
+
+
+                if (
+                    engine.state.phase !==
+                    "player"
+                ) {
+                    return;
+                }
+
+
+                /*
+                 * Jika Break dipilih,
+                 * target = enemy.
+                 */
+
+                try {
+
+                    engine.executeAction({
+
+                        actorId: "geny",
+
+                        actionId,
+
+                        targetId:
+                            actionId === "heal"
+                                ? "geny"
+                                : "phantom"
+
+                    });
+
+
+                    render();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    message.textContent =
+                        error.message;
+
+                }
+
+            }
+        );
+
+    }
+);
+
+
+/*
+ * ============================================================
+ * EVENTS
+ * ============================================================
+ */
+
+engine.on(
+    "damage",
+    data => {
+
+        message.textContent =
+            `${data.attacker.name} ` +
+            `dealt ${data.damage} damage!`;
+
+        render();
+
+    }
+);
+
+
+engine.on(
+    "heal",
+    data => {
+
+        message.textContent =
+            `${data.actor.name} recovered ` +
+            `${data.amount} HP!`;
+
+        render();
+
+    }
+);
+
+
+engine.on(
+    "intentBreak",
+    enemy => {
+
+        message.textContent =
+            `${enemy.name}'s intent was broken!`;
+
+        render();
+
+    }
+);
+
+
+engine.on(
+    "defeat",
+    entity => {
+
+        message.textContent =
+            `${entity.name} was defeated!`;
+
+        render();
+
+    }
+);
+
+
+engine.on(
+    "battleEnd",
+    winner => {
+
+        message.textContent =
+            winner === "actors"
+                ? "Battle won!"
+                : "Battle lost!";
+
+        disableCommands();
+
+    }
+);
+
+
+engine.on(
+    "turnStart",
+    () => {
+
+        render();
+
+    }
+);
+
+
+/*
+ * ============================================================
+ * UI HELPERS
+ * ============================================================
+ */
+
+function enableCommands() {
+
+    buttons.forEach(
+        button => {
+
+            button.disabled = false;
+
+        }
+    );
+}
+
+
+function disableCommands() {
+
+    buttons.forEach(
+        button => {
+
+            button.disabled = true;
+
+        }
+    );
+}
+
+
+/*
+ * ============================================================
+ * INITIAL
+ * ============================================================
+ */
+
+render();
+
+
+/*
+ * ============================================================
+ * DEBUG
+ * ============================================================
+ */
+
+window.mandstrike =
+    engine;
+
+</script>
+
+</body>
+</html>

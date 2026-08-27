@@ -1,0 +1,28 @@
+{
+    "id": "sacred_st",
+    "name": "Sacred St",
+    "image": "sacred.png",
+    "nodes": [
+        {
+            "id": "hksn",
+            "name": "HKSN",
+            "type": "direction",
+            "x": 2,
+            "y": 81
+        },
+        {
+            "id": "florer_market",
+            "name": "Florer Market",
+            "type": "direction",
+            "x": 1349,
+            "y": 449
+        },
+        {
+            "id": "green_ville",
+            "name": "Green Ville",
+            "type": "direction",
+            "x": 721,
+            "y": 268
+        }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+    "id": "school_zone",
+    "name": "School Zone",
+    "image": "school-zone.png",
+    "nodes": [
+        {
+            "id": "smk2",
+            "name": "Economy & Management High School 02",
+            "type": "place",
+            "x": 540,
+            "y": 601
+        },
+        {
+            "id": "smk4",
+            "name": "Technology High School 04",
+            "type": "place",
+            "x": 809,
+            "y": 564
+        },
+        {
+            "id": "hksn",
+            "name": "HKSN Street",
+            "type": "direction",
+            "x": 19,
+            "y": 544
+        }
+    ]
+}

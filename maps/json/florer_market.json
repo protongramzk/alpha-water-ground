@@ -1,0 +1,35 @@
+{
+    "id": "florer_market",
+    "name": "Florer Market",
+    "image": "florer.png",
+    "nodes": [
+        {
+            "id": "sacred_st",
+            "name": "Sacred St",
+            "type": "direction",
+            "x": 464,
+            "y": 16
+        },
+        {
+            "id": "swift_market",
+            "name": "SwiftBird Market",
+            "type": "place",
+            "x": 386,
+            "y": 448
+        },
+        {
+            "id": "flower_shop",
+            "name": "Flower Shop",
+            "type": "place",
+            "x": 488,
+            "y": 1038
+        },
+        {
+            "id": "snack_shop",
+            "name": "Snack Shop",
+            "type": "place",
+            "x": 386,
+            "y": 825
+        }
+    ]
+}

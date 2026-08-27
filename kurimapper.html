@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>KuriMapper</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+
+            background: #111;
+            color: #eee;
+
+            font-family:
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                sans-serif;
+
+            padding: 24px;
+        }
+
+
+        .app {
+
+            max-width: 1300px;
+
+            margin: auto;
+        }
+
+
+        h1 {
+
+            margin:
+                0 0 4px;
+        }
+
+
+        .subtitle {
+
+            color: #888;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* =====================================================
+           TOOLBAR
+           ===================================================== */
+
+        .toolbar {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 8px;
+
+            margin-bottom: 16px;
+        }
+
+
+        button,
+        .file-button {
+
+            border:
+                1px solid #444;
+
+            background:
+                #222;
+
+            color: #eee;
+
+            padding:
+                10px 14px;
+
+            border-radius:
+                8px;
+
+            cursor:
+                pointer;
+
+            font: inherit;
+        }
+
+
+        button:hover,
+        .file-button:hover {
+
+            background:
+                #333;
+        }
+
+
+        #imageInput {
+
+            display: none;
+        }
+
+
+        /* =====================================================
+           MAP TITLE
+           ===================================================== */
+
+        .map-title-box {
+
+            margin-bottom: 16px;
+        }
+
+
+        .map-title-box label {
+
+            display: block;
+
+            color: #999;
+
+            font-size: 13px;
+
+            margin-bottom: 6px;
+        }
+
+
+        #mapTitle {
+
+            width: 100%;
+
+            padding:
+                12px 14px;
+
+            border:
+                1px solid #444;
+
+            border-radius:
+                8px;
+
+            background:
+                #181818;
+
+            color:
+                white;
+
+            outline:
+                none;
+
+            font-size:
+                18px;
+
+            font-weight:
+                600;
+        }
+
+
+        #mapTitle:focus {
+
+            border-color:
+                #777;
+        }
+
+
+        /* =====================================================
+           WORKSPACE
+           ===================================================== */
+
+        .workspace {
+
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr)
+                330px;
+
+            gap: 16px;
+
+            align-items:
+                start;
+        }
+
+
+        /* =====================================================
+           CANVAS
+           ===================================================== */
+
+        .canvas-wrapper {
+
+            width: 100%;
+
+            overflow: auto;
+
+            background:
+                #080808;
+
+            border:
+                1px solid #333;
+
+            border-radius:
+                10px;
+
+            padding:
+                10px;
+
+            min-height:
+                400px;
+        }
+
+
+        canvas {
+
+            display:
+                block;
+
+            max-width:
+                100%;
+
+            height:
+                auto;
+
+            cursor:
+                crosshair;
+        }
+
+
+        .empty {
+
+            min-height:
+                400px;
+
+            display:
+                flex;
+
+            align-items:
+                center;
+
+            justify-content:
+                center;
+
+            color:
+                #666;
+        }
+
+
+        /* =====================================================
+           NODE PANEL
+           ===================================================== */
+
+        .node-panel {
+
+            background:
+                #181818;
+
+            border:
+                1px solid #333;
+
+            border-radius:
+                10px;
+
+            overflow:
+                hidden;
+
+            position:
+                sticky;
+
+            top:
+                16px;
+        }
+
+
+        .node-header {
+
+            padding:
+                14px;
+
+            border-bottom:
+                1px solid #333;
+
+            display:
+                flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                center;
+        }
+
+
+        .node-header strong {
+
+            font-size:
+                15px;
+        }
+
+
+        #nodeCount {
+
+            color:
+                #888;
+
+            font-size:
+                13px;
+        }
+
+
+        #nodeList {
+
+            max-height:
+                650px;
+
+            overflow:
+                auto;
+        }
+
+
+        .node-empty {
+
+            padding:
+                30px 16px;
+
+            color:
+                #666;
+
+            text-align:
+                center;
+
+            font-size:
+                14px;
+        }
+
+
+        .node-item {
+
+            padding:
+                12px;
+
+            border-bottom:
+                1px solid #292929;
+        }
+
+
+        .node-item:hover {
+
+            background:
+                #202020;
+        }
+
+
+        .node-top {
+
+            display:
+                flex;
+
+            align-items:
+                center;
+
+            gap:
+                8px;
+        }
+
+
+        .node-dot {
+
+            width:
+                12px;
+
+            height:
+                12px;
+
+            border-radius:
+                50%;
+
+            flex:
+                0 0 auto;
+        }
+
+
+        .node-dot.place {
+
+            background:
+                #ffd400;
+
+            box-shadow:
+                0 0 8px rgba(
+                    255,
+                    212,
+                    0,
+                    .6
+                );
+        }
+
+
+        .node-dot.direction {
+
+            background:
+                #00d66b;
+
+            box-shadow:
+                0 0 8px rgba(
+                    0,
+                    214,
+                    107,
+                    .6
+                );
+        }
+
+
+        .node-name {
+
+            font-weight:
+                600;
+
+            overflow:
+                hidden;
+
+            text-overflow:
+                ellipsis;
+
+            white-space:
+                nowrap;
+        }
+
+
+        .node-meta {
+
+            color:
+                #777;
+
+            font-size:
+                12px;
+
+            font-family:
+                monospace;
+
+            margin-top:
+                5px;
+        }
+
+
+        .node-actions {
+
+            display:
+                flex;
+
+            gap:
+                6px;
+
+            margin-top:
+                10px;
+        }
+
+
+        .node-actions button {
+
+            padding:
+                6px 9px;
+
+            font-size:
+                12px;
+        }
+
+
+        /* =====================================================
+           INFO
+           ===================================================== */
+
+        .info {
+
+            margin-top:
+                12px;
+
+            color:
+                #777;
+
+            font-size:
+                13px;
+
+            font-family:
+                monospace;
+        }
+
+
+        /* =====================================================
+           MODAL
+           ===================================================== */
+
+        .modal {
+
+            position:
+                fixed;
+
+            inset:
+                0;
+
+            display:
+                none;
+
+            align-items:
+                center;
+
+            justify-content:
+                center;
+
+            background:
+                rgba(
+                    0,
+                    0,
+                    0,
+                    .72
+                );
+
+            z-index:
+                100;
+        }
+
+
+        .modal.active {
+
+            display:
+                flex;
+        }
+
+
+        .modal-box {
+
+            width:
+                min(
+                    440px,
+                    90vw
+                );
+
+            background:
+                #1b1b1b;
+
+            border:
+                1px solid #444;
+
+            border-radius:
+                12px;
+
+            padding:
+                20px;
+
+            box-shadow:
+                0 20px 60px
+                rgba(
+                    0,
+                    0,
+                    0,
+                    .5
+                );
+        }
+
+
+        .modal-box h2 {
+
+            margin:
+                0 0 18px;
+        }
+
+
+        .field {
+
+            margin-bottom:
+                14px;
+        }
+
+
+        .field > label {
+
+            display:
+                block;
+
+            color:
+                #aaa;
+
+            font-size:
+                13px;
+
+            margin-bottom:
+                6px;
+        }
+
+
+        input[type="text"],
+        select {
+
+            width:
+                100%;
+
+            padding:
+                10px;
+
+            border-radius:
+                7px;
+
+            border:
+                1px solid #444;
+
+            background:
+                #111;
+
+            color:
+                white;
+
+            outline:
+                none;
+
+            font: inherit;
+        }
+
+
+        input:focus,
+        select:focus {
+
+            border-color:
+                #777;
+        }
+
+
+        .coordinates {
+
+            padding:
+                9px 10px;
+
+            background:
+                #111;
+
+            border-radius:
+                6px;
+
+            color:
+                #888;
+
+            font-family:
+                monospace;
+        }
+
+
+        .modal-actions {
+
+            display:
+                flex;
+
+            justify-content:
+                flex-end;
+
+            gap:
+                8px;
+
+            margin-top:
+                18px;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (
+            max-width: 800px
+        ) {
+
+            .workspace {
+
+                grid-template-columns:
+                    1fr;
+            }
+
+
+            .node-panel {
+
+                position:
+                    static;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <h1>KuriMapper</h1>
+
+    <div class="subtitle">
+        Data-driven map node editor
+    </div>
+
+
+    <!-- =====================================================
+         TOOLBAR
+         ===================================================== -->
+
+    <div class="toolbar">
+
+        <label
+            class="file-button"
+            for="imageInput"
+        >
+            Upload Map
+        </label>
+
+        <input
+            id="imageInput"
+            type="file"
+            accept="image/*"
+        >
+
+
+        <button id="exportButton">
+            Export JSON
+        </button>
+
+
+        <button id="clearButton">
+            Clear Nodes
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAP TITLE
+         ===================================================== -->
+
+    <div class="map-title-box">
+
+        <label for="mapTitle">
+            Main Map Title
+        </label>
+
+        <input
+            id="mapTitle"
+            type="text"
+            placeholder="Contoh: Sacred St"
+        >
+
+    </div>
+
+
+    <!-- =====================================================
+         WORKSPACE
+         ===================================================== -->
+
+    <div class="workspace">
+
+
+        <div>
+
+
+            <div class="canvas-wrapper">
+
+                <div
+                    id="empty"
+                    class="empty"
+                >
+                    Upload gambar map terlebih dahulu.
+                </div>
+
+
+                <canvas
+                    id="mapCanvas"
+                    style="display:none"
+                ></canvas>
+
+            </div>
+
+
+            <div
+                id="info"
+                class="info"
+            >
+                Nodes: 0
+            </div>
+
+
+        </div>
+
+
+        <!-- =================================================
+             LIVE NODE LIST
+             ================================================= -->
+
+        <aside class="node-panel">
+
+
+            <div class="node-header">
+
+                <strong>
+                    Live Nodes
+                </strong>
+
+                <span id="nodeCount">
+                    0
+                </span>
+
+            </div>
+
+
+            <div id="nodeList">
+
+                <div class="node-empty">
+                    Belum ada node.
+                </div>
+
+            </div>
+
+
+        </aside>
+
+
+    </div>
+
+
+</div>
+
+
+<!-- ========================================================
+     MODAL
+     ======================================================== -->
+
+<div
+    id="modal"
+    class="modal"
+>
+
+    <div class="modal-box">
+
+
+        <h2 id="modalTitle">
+            Tambah Node
+        </h2>
+
+
+        <div class="field">
+
+            <label>
+                Tipe Node
+            </label>
+
+            <select id="nodeType">
+
+                <option value="place">
+                    Places
+                </option>
+
+                <option value="direction">
+                    Direction
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Nama
+            </label>
+
+            <input
+                id="nodeName"
+                type="text"
+                placeholder="Contoh: Greenville"
+            >
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                ID Tujuan
+            </label>
+
+            <input
+                id="nodeId"
+                type="text"
+                placeholder="Contoh: greenville"
+            >
+
+        </div>
+
+
+        <div class="field">
+
+            <label>
+                Koordinat
+            </label>
+
+            <div
+                id="coordinates"
+                class="coordinates"
+            >
+                X: 0, Y: 0
+            </div>
+
+        </div>
+
+
+        <div class="modal-actions">
+
+            <button id="cancelButton">
+                Cancel
+            </button>
+
+            <button id="okButton">
+                Save
+            </button>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* ========================================================
+       ELEMENTS
+       ======================================================== */
+
+    const canvas =
+        document.querySelector(
+            "#mapCanvas"
+        );
+
+    const ctx =
+        canvas.getContext(
+            "2d"
+        );
+
+
+    const imageInput =
+        document.querySelector(
+            "#imageInput"
+        );
+
+
+    const mapTitle =
+        document.querySelector(
+            "#mapTitle"
+        );
+
+
+    const modal =
+        document.querySelector(
+            "#modal"
+        );
+
+
+    const modalTitle =
+        document.querySelector(
+            "#modalTitle"
+        );
+
+
+    const nodeType =
+        document.querySelector(
+            "#nodeType"
+        );
+
+
+    const nodeName =
+        document.querySelector(
+            "#nodeName"
+        );
+
+
+    const nodeId =
+        document.querySelector(
+            "#nodeId"
+        );
+
+
+    const coordinates =
+        document.querySelector(
+            "#coordinates"
+        );
+
+
+    const okButton =
+        document.querySelector(
+            "#okButton"
+        );
+
+
+    const cancelButton =
+        document.querySelector(
+            "#cancelButton"
+        );
+
+
+    const exportButton =
+        document.querySelector(
+            "#exportButton"
+        );
+
+
+    const clearButton =
+        document.querySelector(
+            "#clearButton"
+        );
+
+
+    const empty =
+        document.querySelector(
+            "#empty"
+        );
+
+
+    const info =
+        document.querySelector(
+            "#info"
+        );
+
+
+    const nodeList =
+        document.querySelector(
+            "#nodeList"
+        );
+
+
+    const nodeCount =
+        document.querySelector(
+            "#nodeCount"
+        );
+
+
+    /* ========================================================
+       STATE
+       ======================================================== */
+
+    let mapImage = null;
+
+    let nodes = [];
+
+    let pendingPoint = null;
+
+    let editingIndex = -1;
+
+
+    /* ========================================================
+       UPLOAD MAP
+       ======================================================== */
+
+    imageInput.addEventListener(
+        "change",
+        event => {
+
+            const file =
+                event.target.files[0];
+
+
+            if (!file) {
+                return;
+            }
+
+
+            const image =
+                new Image();
+
+
+            const url =
+                URL.createObjectURL(
+                    file
+                );
+
+
+            image.onload = () => {
+
+                mapImage = image;
+
+
+                canvas.width =
+                    image.naturalWidth;
+
+
+                canvas.height =
+                    image.naturalHeight;
+
+
+                empty.style.display =
+                    "none";
+
+
+                canvas.style.display =
+                    "block";
+
+
+                render();
+
+
+                URL.revokeObjectURL(
+                    url
+                );
+
+            };
+
+
+            image.src = url;
+
+        }
+    );
+
+
+    /* ========================================================
+       CANVAS CLICK
+       ======================================================== */
+
+    canvas.addEventListener(
+        "click",
+        event => {
+
+            if (!mapImage) {
+                return;
+            }
+
+
+            const rect =
+                canvas.getBoundingClientRect();
+
+
+            const scaleX =
+                canvas.width /
+                rect.width;
+
+
+            const scaleY =
+                canvas.height /
+                rect.height;
+
+
+            const x =
+                Math.round(
+                    (
+                        event.clientX -
+                        rect.left
+                    ) * scaleX
+                );
+
+
+            const y =
+                Math.round(
+                    (
+                        event.clientY -
+                        rect.top
+                    ) * scaleY
+                );
+
+
+            pendingPoint = {
+                x,
+                y
+            };
+
+
+            coordinates.textContent =
+                `X: ${x}, Y: ${y}`;
+
+
+            editingIndex = -1;
+
+
+            modalTitle.textContent =
+                "Tambah Node";
+
+
+            okButton.textContent =
+                "Save";
+
+
+            nodeType.value =
+                "place";
+
+
+            nodeName.value =
+                "";
+
+
+            nodeId.value =
+                "";
+
+
+            modal.classList.add(
+                "active"
+            );
+
+
+            setTimeout(
+                () => nodeName.focus(),
+                50
+            );
+
+        }
+    );
+
+
+    /* ========================================================
+       SAVE NODE
+       ======================================================== */
+
+    okButton.addEventListener(
+        "click",
+        saveNode
+    );
+
+
+    function saveNode() {
+
+        if (!pendingPoint) {
+            return;
+        }
+
+
+        const type =
+            nodeType.value;
+
+
+        const name =
+            nodeName.value.trim();
+
+
+        const id =
+            nodeId.value.trim();
+
+
+        if (!name) {
+
+            alert(
+                "Nama node wajib diisi."
+            );
+
+            return;
+        }
+
+
+        if (!id) {
+
+            alert(
+                "ID tujuan wajib diisi."
+            );
+
+            return;
+        }
+
+
+        const data = {
+
+            id,
+
+            name,
+
+            type,
+
+            x: pendingPoint.x,
+
+            y: pendingPoint.y
+
+        };
+
+
+        /* =================================================
+           CREATE
+           ================================================= */
+
+        if (
+            editingIndex === -1
+        ) {
+
+            nodes.push(
+                data
+            );
+
+        }
+
+
+        /* =================================================
+           UPDATE
+           ================================================= */
+
+        else {
+
+            nodes[
+                editingIndex
+            ] = data;
+
+        }
+
+
+        closeModal();
+
+        render();
+
+        renderNodeList();
+
+        updateInfo();
+
+    }
+
+
+    /* ========================================================
+       EDIT NODE
+       ======================================================== */
+
+    function editNode(index) {
+
+        const node =
+            nodes[index];
+
+
+        if (!node) {
+            return;
+        }
+
+
+        editingIndex =
+            index;
+
+
+        pendingPoint = {
+
+            x: node.x,
+
+            y: node.y
+
+        };
+
+
+        modalTitle.textContent =
+            "Edit Node";
+
+
+        okButton.textContent =
+            "Update";
+
+
+        nodeType.value =
+            node.type;
+
+
+        nodeName.value =
+            node.name;
+
+
+        nodeId.value =
+            node.id;
+
+
+        coordinates.textContent =
+            `X: ${node.x}, Y: ${node.y}`;
+
+
+        modal.classList.add(
+            "active"
+        );
+
+
+        setTimeout(
+            () => nodeName.focus(),
+            50
+        );
+
+    }
+
+
+    /* ========================================================
+       DELETE NODE
+       ======================================================== */
+
+    function deleteNode(index) {
+
+        const node =
+            nodes[index];
+
+
+        if (!node) {
+            return;
+        }
+
+
+        const confirmed =
+            confirm(
+                `Hapus "${node.name}"?`
+            );
+
+
+        if (!confirmed) {
+            return;
+        }
+
+
+        nodes.splice(
+            index,
+            1
+        );
+
+
+        render();
+
+        renderNodeList();
+
+        updateInfo();
+
+    }
+
+
+    /* ========================================================
+       CANCEL
+       ======================================================== */
+
+    cancelButton.addEventListener(
+        "click",
+        closeModal
+    );
+
+
+    modal.addEventListener(
+        "click",
+        event => {
+
+            if (
+                event.target === modal
+            ) {
+
+                closeModal();
+
+            }
+
+        }
+    );
+
+
+    function closeModal() {
+
+        modal.classList.remove(
+            "active"
+        );
+
+
+        pendingPoint = null;
+
+        editingIndex = -1;
+
+    }
+
+
+    /* ========================================================
+       RENDER MAP
+       ======================================================== */
+
+    function render() {
+
+        if (!mapImage) {
+            return;
+        }
+
+
+        ctx.clearRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        /*
+         * Background layer
+         */
+
+        ctx.drawImage(
+            mapImage,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        /*
+         * Node layer
+         */
+
+        for (
+            const node of nodes
+        ) {
+
+            drawNode(
+                node
+            );
+
+        }
+
+    }
+
+
+    /* ========================================================
+       DRAW NODE
+       ======================================================== */
+
+    function drawNode(node) {
+
+        /*
+         * Marker lebih besar.
+         */
+
+        const radius =
+            9;
+
+
+        let color;
+
+
+        if (
+            node.type === "direction"
+        ) {
+
+            color =
+                "#00d66b";
+
+        }
+
+        else {
+
+            color =
+                "#ffd400";
+
+        }
+
+
+        /*
+         * Shadow / glow
+         */
+
+        ctx.save();
+
+
+        ctx.shadowColor =
+            color;
+
+
+        ctx.shadowBlur =
+            12;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+            node.x,
+            node.y,
+            radius,
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+            color;
+
+
+        ctx.fill();
+
+
+        /*
+         * Inner circle
+         */
+
+        ctx.shadowBlur =
+            0;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+            node.x,
+            node.y,
+            4,
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fillStyle =
+            "#111";
+
+
+        ctx.fill();
+
+
+        ctx.restore();
+
+    }
+
+
+    /* ========================================================
+       LIVE NODE LIST
+       ======================================================== */
+
+    function renderNodeList() {
+
+        nodeList.innerHTML =
+            "";
+
+
+        nodeCount.textContent =
+            nodes.length;
+
+
+        if (
+            nodes.length === 0
+        ) {
+
+            nodeList.innerHTML = `
+                <div class="node-empty">
+                    Belum ada node.
+                </div>
+            `;
+
+            return;
+        }
+
+
+        nodes.forEach(
+            (node, index) => {
+
+                const item =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                item.className =
+                    "node-item";
+
+
+                const typeName =
+                    node.type === "direction"
+                        ? "Direction"
+                        : "Places";
+
+
+                item.innerHTML = `
+
+                    <div class="node-top">
+
+                        <div
+                            class="node-dot ${node.type}"
+                        ></div>
+
+                        <div class="node-name">
+                            ${escapeHTML(node.name)}
+                        </div>
+
+                    </div>
+
+
+                    <div class="node-meta">
+
+                        ${typeName}
+                        →
+                        ${escapeHTML(node.id)}
+
+                        <br>
+
+                        X:${node.x}
+                        Y:${node.y}
+
+                    </div>
+
+
+                    <div class="node-actions">
+
+                        <button
+                            data-action="edit"
+                            data-index="${index}"
+                        >
+                            Edit
+                        </button>
+
+
+                        <button
+                            data-action="delete"
+                            data-index="${index}"
+                        >
+                            Delete
+                        </button>
+
+                    </div>
+                `;
+
+
+                nodeList.appendChild(
+                    item
+                );
+
+            }
+        );
+
+    }
+
+
+    /* ========================================================
+       NODE LIST EVENTS
+       ======================================================== */
+
+    nodeList.addEventListener(
+        "click",
+        event => {
+
+            const button =
+                event.target.closest(
+                    "button"
+                );
+
+
+            if (!button) {
+                return;
+            }
+
+
+            const index =
+                Number(
+                    button.dataset.index
+                );
+
+
+            const action =
+                button.dataset.action;
+
+
+            if (
+                action === "edit"
+            ) {
+
+                editNode(
+                    index
+                );
+
+            }
+
+
+            if (
+                action === "delete"
+            ) {
+
+                deleteNode(
+                    index
+                );
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       INFO
+       ======================================================== */
+
+    function updateInfo() {
+
+        info.textContent =
+            `Map: ${mapTitle.value || "(untitled)"} | Nodes: ${nodes.length}`;
+
+    }
+
+
+    mapTitle.addEventListener(
+        "input",
+        updateInfo
+    );
+
+
+    /* ========================================================
+       EXPORT JSON
+       ======================================================== */
+
+    exportButton.addEventListener(
+        "click",
+        () => {
+
+            if (!mapTitle.value.trim()) {
+
+                alert(
+                    "Map Title wajib diisi."
+                );
+
+                mapTitle.focus();
+
+                return;
+            }
+
+
+            const mapData = {
+
+                id:
+                    slugify(
+                        mapTitle.value
+                    ),
+
+                name:
+                    mapTitle.value.trim(),
+
+                image:
+                    imageInput.files[0]
+                        ? imageInput.files[0].name
+                        : null,
+
+                nodes:
+                    nodes.map(
+                        node => ({
+                            ...node
+                        })
+                    )
+
+            };
+
+
+            const json =
+                JSON.stringify(
+                    mapData,
+                    null,
+                    4
+                );
+
+
+            const blob =
+                new Blob(
+                    [json],
+                    {
+                        type:
+                            "application/json"
+                    }
+                );
+
+
+            const url =
+                URL.createObjectURL(
+                    blob
+                );
+
+
+            const link =
+                document.createElement(
+                    "a"
+                );
+
+
+            link.href =
+                url;
+
+
+            link.download =
+                `${slugify(mapTitle.value)}.json`;
+
+
+            document.body.appendChild(
+                link
+            );
+
+
+            link.click();
+
+
+            link.remove();
+
+
+            URL.revokeObjectURL(
+                url
+            );
+
+        }
+    );
+
+
+    /* ========================================================
+       CLEAR
+       ======================================================== */
+
+    clearButton.addEventListener(
+        "click",
+        () => {
+
+            if (
+                nodes.length === 0
+            ) {
+                return;
+            }
+
+
+            const confirmed =
+                confirm(
+                    "Hapus semua node?"
+                );
+
+
+            if (!confirmed) {
+                return;
+            }
+
+
+            nodes = [];
+
+
+            render();
+
+            renderNodeList();
+
+            updateInfo();
+
+        }
+    );
+
+
+    /* ========================================================
+       KEYBOARD
+       ======================================================== */
+
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            if (
+                event.key === "Escape" &&
+                modal.classList.contains(
+                    "active"
+                )
+            ) {
+
+                closeModal();
+
+            }
+
+
+            if (
+                event.key === "Enter" &&
+                modal.classList.contains(
+                    "active"
+                )
+            ) {
+
+                saveNode();
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       UTILITIES
+       ======================================================== */
+
+    function slugify(text) {
+
+        return text
+
+            .toLowerCase()
+
+            .trim()
+
+            .replace(
+                /[^a-z0-9]+/g,
+                "_"
+            )
+
+            .replace(
+                /^_+|_+$/g,
+                ""
+            );
+
+    }
+
+
+    function escapeHTML(value) {
+
+        return String(value)
+
+            .replace(
+                /&/g,
+                "&amp;"
+            )
+
+            .replace(
+                /</g,
+                "&lt;"
+            )
+
+            .replace(
+                />/g,
+                "&gt;"
+            )
+
+            .replace(
+                /"/g,
+                "&quot;"
+            )
+
+            .replace(
+                /'/g,
+                "&#039;"
+            );
+
+    }
+
+
+    /* ========================================================
+       INITIAL
+       ======================================================== */
+
+    renderNodeList();
+
+    updateInfo();
+
+</script>
+
+</body>
+
+</html>

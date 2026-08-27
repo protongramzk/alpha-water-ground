@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>KuriMap Test</title>
+
+    <link
+        rel="stylesheet"
+        href="./kurimap/kurimap.css"
+    >
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+
+            background: #000;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="map">
+
+    <canvas id="mapCanvas"></canvas>
+
+</div>
+
+
+<script type="module">
+
+import { KuriMap }
+    from "./kurimap/KuriMap.js";
+
+
+/*
+ * ============================================================
+ * CANVAS MAP
+ * ============================================================
+ *
+ * Kita membuat gambar map secara procedural.
+ *
+ * Ukuran internal map:
+ * 1600 × 900
+ */
+
+const mapImage =
+    document.createElement("canvas");
+
+mapImage.width = 1600;
+mapImage.height = 900;
+
+
+const mapCtx =
+    mapImage.getContext("2d");
+
+
+/*
+ * ============================================================
+ * BACKGROUND
+ * ============================================================
+ */
+
+mapCtx.fillStyle =
+    "#24352b";
+
+mapCtx.fillRect(
+    0,
+    0,
+    1600,
+    900
+);
+
+
+/*
+ * ============================================================
+ * DARATAN / AREA
+ * ============================================================
+ */
+
+mapCtx.fillStyle =
+    "#354d3d";
+
+mapCtx.fillRect(
+    80,
+    80,
+    1440,
+    740
+);
+
+
+/*
+ * ============================================================
+ * JALAN UTAMA
+ * ============================================================
+ */
+
+mapCtx.strokeStyle =
+    "#77736a";
+
+mapCtx.lineWidth = 70;
+
+mapCtx.beginPath();
+
+mapCtx.moveTo(
+    100,
+    650
+);
+
+mapCtx.lineTo(
+    500,
+    400
+);
+
+mapCtx.lineTo(
+    850,
+    450
+);
+
+mapCtx.lineTo(
+    1200,
+    200
+);
+
+mapCtx.stroke();
+
+
+/*
+ * Jalan kedua
+ */
+
+mapCtx.strokeStyle =
+    "#88847b";
+
+mapCtx.lineWidth = 45;
+
+mapCtx.beginPath();
+
+mapCtx.moveTo(
+    700,
+    100
+);
+
+mapCtx.lineTo(
+    850,
+    450
+);
+
+mapCtx.lineTo(
+    1350,
+    700
+);
+
+mapCtx.stroke();
+
+
+/*
+ * ============================================================
+ * SUNGAI
+ * ============================================================
+ */
+
+mapCtx.strokeStyle =
+    "#315b72";
+
+mapCtx.lineWidth = 100;
+
+mapCtx.beginPath();
+
+mapCtx.moveTo(
+    0,
+    180
+);
+
+mapCtx.bezierCurveTo(
+    300,
+    300,
+    400,
+    50,
+    700,
+    180
+);
+
+mapCtx.bezierCurveTo(
+    1000,
+    320,
+    1200,
+    100,
+    1600,
+    250
+);
+
+mapCtx.stroke();
+
+
+/*
+ * ============================================================
+ * BUILDINGS
+ * ============================================================
+ */
+
+function building(
+    x,
+    y,
+    width,
+    height
+) {
+
+    mapCtx.fillStyle =
+        "#635a4f";
+
+    mapCtx.fillRect(
+        x,
+        y,
+        width,
+        height
+    );
+
+
+    mapCtx.strokeStyle =
+        "#302d28";
+
+    mapCtx.lineWidth = 5;
+
+    mapCtx.strokeRect(
+        x,
+        y,
+        width,
+        height
+    );
+}
+
+
+building(
+    250,
+    180,
+    150,
+    100
+);
+
+building(
+    950,
+    500,
+    190,
+    120
+);
+
+building(
+    1150,
+    400,
+    150,
+    90
+);
+
+building(
+    500,
+    570,
+    160,
+    100
+);
+
+
+/*
+ * ============================================================
+ * LABELS
+ * ============================================================
+ */
+
+mapCtx.fillStyle =
+    "rgba(255,255,255,.8)";
+
+mapCtx.font =
+    "bold 28px sans-serif";
+
+
+mapCtx.fillText(
+    "GREENVILLE",
+    230,
+    165
+);
+
+mapCtx.fillText(
+    "SACRED STREET",
+    900,
+    475
+);
+
+mapCtx.fillText(
+    "LEAVES BLOCK",
+    1080,
+    375
+);
+
+mapCtx.fillText(
+    "OLD MARKET",
+    470,
+    550
+);
+
+
+/*
+ * ============================================================
+ * CONVERT CANVAS -> IMAGE
+ * ============================================================
+ *
+ * KuriMap saat ini menerima image.
+ *
+ * Canvas bisa dipakai sebagai image source
+ * karena drawImage() mendukung HTMLCanvasElement.
+ */
+
+const mapCanvas =
+    document.querySelector("#mapCanvas");
+
+
+/*
+ * ============================================================
+ * DATA TEMPAT
+ * ============================================================
+ */
+
+const places = [
+
+    {
+        id: 1,
+
+        name: "GreenVille",
+
+        x: 320,
+        y: 220
+    },
+
+    {
+        id: 2,
+
+        name: "Sacred Street",
+
+        x: 1040,
+        y: 480
+    },
+
+    {
+        id: 3,
+
+        name: "Leaves Block",
+
+        x: 1220,
+        y: 430
+    },
+
+    {
+        id: 4,
+
+        name: "Old Market",
+
+        x: 570,
+        y: 610
+    },
+
+    {
+        id: 5,
+
+        name: "Sekolah Geny",
+
+        x: 760,
+        y: 390
+    }
+
+];
+
+
+/*
+ * ============================================================
+ * CREATE KURIMAP
+ * ============================================================
+ */
+
+const map =
+    new KuriMap({
+
+        canvas: mapCanvas,
+
+        image: mapImage,
+
+        data: places
+
+    });
+
+
+/*
+ * ============================================================
+ * OK EVENT
+ * ============================================================
+ */
+
+map.onOk(
+    place => {
+
+        console.log(
+            "KuriMap selected:",
+            place
+        );
+
+
+        /*
+         * Simulasi pindah scene.
+         */
+
+        setTimeout(
+            () => {
+
+                alert(
+                    `Memasuki ${place.name}\nID: ${place.id}`
+                );
+
+            },
+            50
+        );
+
+    }
+);
+
+
+/*
+ * ============================================================
+ * START
+ * ============================================================
+ */
+
+map.mount();
+
+
+/*
+ * ============================================================
+ * DEBUG
+ * ============================================================
+ */
+
+console.log(
+    "KuriMap:",
+    map
+);
+
+console.log(
+    "Places:",
+    places
+);
+
+</script>
+
+</body>
+</html>

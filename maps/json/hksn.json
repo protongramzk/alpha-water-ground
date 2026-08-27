@@ -1,0 +1,42 @@
+{
+    "id": "hksm",
+    "name": "HKSN",
+    "image": "hksn.png",
+    "nodes": [
+        {
+            "id": "sacred_st",
+            "name": "Sacred Street",
+            "type": "direction",
+            "x": -2,
+            "y": 976
+        },
+        {
+            "id": "school_zone",
+            "name": "School Zone",
+            "type": "direction",
+            "x": 1015,
+            "y": 129
+        },
+        {
+            "id": "bike_shop",
+            "name": "Bike Shop",
+            "type": "place",
+            "x": 767,
+            "y": 755
+        },
+        {
+            "id": "magma_chicken",
+            "name": "Magma Chicken",
+            "type": "place",
+            "x": 573,
+            "y": 627
+        },
+        {
+            "id": "emcoffee",
+            "name": "Energy Mass Coffee",
+            "type": "place",
+            "x": 591,
+            "y": 300
+        }
+    ]
+}

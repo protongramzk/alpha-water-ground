@@ -1,0 +1,35 @@
+{
+    "id": "green_ville",
+    "name": "Green Ville",
+    "image": "greenville.png",
+    "nodes": [
+        {
+            "id": "snack_bazaar",
+            "name": "Snack Bazaar",
+            "type": "place",
+            "x": 303,
+            "y": 712
+        },
+        {
+            "id": "kite_store",
+            "name": "Kite Store",
+            "type": "place",
+            "x": 184,
+            "y": 572
+        },
+        {
+            "id": "sacred_st",
+            "name": "Back To Sacred ST",
+            "type": "direction",
+            "x": 16,
+            "y": 769
+        },
+        {
+            "id": "mys_place",
+            "name": "Mysterious Place",
+            "type": "place",
+            "x": 471,
+            "y": 894
+        }
+    ]
+}
