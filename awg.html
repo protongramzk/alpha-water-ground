@@ -1,1080 +1,368 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
-
-<title>Alpha Water Ground</title>
-
-<link
-    rel="stylesheet"
-    href="./kurimap/kurimap.css"
->
-
-<style>
-
-* {
-    box-sizing: border-box;
-}
-
-html,
-body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #000;
-    color: white;
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        sans-serif;
-}
-
-
-/* =========================================================
-   APP
-   ========================================================= */
-
-#app {
-
-    position: relative;
-
-    width: 100%;
-    height: 100%;
-
-    background: #000;
-}
-
-
-/* =========================================================
-   MAP SCREEN
-   ========================================================= */
-
-#mapScreen {
-
-    position: absolute;
-
-    inset: 0;
-
-    background: #000;
-
-    transition:
-        opacity .25s ease;
-
-}
-
-
-#mapCanvas {
-
-    display: block;
-
-    width: 100%;
-    height: 100%;
-}
-
-
-/*
- * Judul map
- */
-
-.map-title {
-
-    position: absolute;
-
-    top: 20px;
-    left: 20px;
-
-    padding: 10px 15px;
-
-    background:
-        rgba(0, 0, 0, .65);
-
-    border:
-        1px solid
-        rgba(255, 255, 255, .15);
-
-    border-radius: 10px;
-
-    backdrop-filter:
-        blur(10px);
-
-    pointer-events: none;
-
-    z-index: 10;
-}
-
-
-.map-title small {
-
-    display: block;
-
-    color: #999;
-
-    font-size: 10px;
-
-    text-transform:
-        uppercase;
-
-    letter-spacing:
-        1px;
-
-}
-
-
-.map-title strong {
-
-    font-size: 17px;
-
-}
-
-
-/* =========================================================
-   PLACE MODAL
-   ========================================================= */
-
-#placeModal {
-
-    position: fixed;
-
-    inset: 0;
-
-    z-index: 1000;
-
-    display: none;
-
-    align-items: center;
-    justify-content: center;
-
-    background:
-        rgba(0, 0, 0, .82);
-
-    padding: 20px;
-
-}
-
-
-#placeModal.active {
-
-    display: flex;
-
-}
-
-
-/*
- * Website container
- */
-
-.place-window {
-
-    position: relative;
-
-    width: min(
-        900px,
-        100%
-    );
-
-    height: min(
-        650px,
-        90vh
-    );
-
-    background: #111;
-
-    border-radius: 16px;
-
-    overflow: hidden;
-
-    box-shadow:
-        0 30px 100px
-        rgba(0, 0, 0, .8);
-
-    animation:
-        placeOpen
-        .25s
-        ease;
-
-}
-
-
-@keyframes placeOpen {
-
-    from {
-
-        opacity: 0;
-
-        transform:
-            scale(.96)
-            translateY(10px);
-
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform:
-            scale(1)
-            translateY(0);
-
-    }
-
-}
-
-
-/*
- * Place content
- */
-
-#placeContent {
-
-    width: 100%;
-    height: 100%;
-
-    overflow: auto;
-
-}
-
-
-/* =========================================================
-   FAB CLOSE
-   ========================================================= */
-
-.place-close {
-
-    position: absolute;
-
-    top: 15px;
-    right: 15px;
-
-    width: 46px;
-    height: 46px;
-
-    border: 0;
-
-    border-radius: 50%;
-
-    background:
-        rgba(20, 20, 20, .85);
-
-    color: white;
-
-    font-size: 25px;
-
-    line-height: 1;
-
-    cursor: pointer;
-
-    z-index: 20;
-
-    display: grid;
-
-    place-items: center;
-
-    box-shadow:
-        0 5px 20px
-        rgba(0, 0, 0, .4);
-
-    transition:
-        transform .15s,
-        background .15s;
-
-}
-
-
-.place-close:hover {
-
-    background: #333;
-
-    transform:
-        scale(1.06);
-
-}
-
-
-.place-close:active {
-
-    transform:
-        scale(.94);
-
-}
-
-
-/* =========================================================
-   LOADING
-   ========================================================= */
-
-.loading {
-
-    position: absolute;
-
-    inset: 0;
-
-    display: grid;
-
-    place-items: center;
-
-    color: #777;
-
-    font-family: monospace;
-
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha Water Ground - KuriWorld Demo</title>
+    <link rel="stylesheet" href="./kurimap/kurimap.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Canvas Elements */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Battle UI Overlay */
+        #battleUI {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #444;
+            padding: 15px 25px;
+            border-radius: 12px;
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        button {
+            background: #222;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        /* Status Header */
+        .status-header {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 8px;
+            z-index: 100;
+            font-size: 14px;
+        }
+    </style>
 </head>
-
-
 <body>
 
-
 <div id="app">
+    <div id="statusHeader" class="status-header">Node: - | Type: -</div>
 
-
-    <!-- =====================================================
-         MAP
-         ===================================================== -->
-
-    <section id="mapScreen">
-
-        <div class="map-title">
-
-            <small>
-                Alpha Water Ground
-            </small>
-
-            <strong id="mapName">
-                Loading...
-            </strong>
-
-        </div>
-
-
-        <canvas
-            id="mapCanvas"
-        ></canvas>
-
+    <!-- 1. VISTRY STORY SCREEN -->
+    <section id="storyScreen" class="screen">
+        <canvas id="vistryCanvas"></canvas>
     </section>
 
+    <!-- 2. KURIMAP SCREEN -->
+    <section id="mapScreen" class="screen">
+        <canvas id="mapCanvas"></canvas>
+    </section>
 
-    <!-- =====================================================
-         PLACE MODAL
-         ===================================================== -->
-
-    <div id="placeModal">
-
-        <div class="place-window">
-
-            <button
-                id="placeClose"
-                class="place-close"
-                aria-label="Close"
-            >
-                ×
-            </button>
-
-
-            <div
-                id="placeContent"
-            ></div>
-
+    <!-- 3. MANDSTRIKE BATTLE SCREEN -->
+    <section id="battleScreen" class="screen">
+        <div id="battleLog" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; width: 80%; text-align: center;"></div>
+        <div id="battleUI">
+            <button id="btnAttack">Attack</button>
         </div>
+    </section>
 
-    </div>
-
-
-    <div
-        id="loading"
-        class="loading"
-    >
-        Loading map...
-    </div>
-
-
+    <!-- 4. END SCREEN -->
+    <section id="endScreen" class="screen">
+        <h1>THE END</h1>
+        <p style="margin-top: 10px; color: #aaa;">Terima kasih telah bermain Alpha Water Ground!</p>
+    </section>
 </div>
 
-<script src="./maps/places.js"></script>
+<script type="module">
+import { KuriWorld } from "./KuriWorld/KuriWorld.js";
+import { VistryEngine, VistryStory, VistryVisual, VistryState } from "./vistry/index.js";
+import { KuriMap } from "./kurimap/KuriMap.js";
+import { MandStrikeEngine } from "./MandStrike/index.js";
 
-<script src="./maps/places.js"></script>
-import {
-    KuriMap
-} from "./kurimap/KuriMap.js";
+/* =========================================================
+ * DOM ELEMENTS & SCREENS
+ * ========================================================= */
+const statusHeader = document.getElementById("statusHeader");
+const storyScreen = document.getElementById("storyScreen");
+const mapScreen = document.getElementById("mapScreen");
+const battleScreen = document.getElementById("battleScreen");
+const endScreen = document.getElementById("endScreen");
 
+function showScreen(screen) {
+    [storyScreen, mapScreen, battleScreen, endScreen].forEach(s => s.classList.remove("active"));
+    if (screen) screen.classList.add("active");
+}
 
-/*
- * =========================================================
- * ELEMENTS
- * =========================================================
- */
+/* =========================================================
+ * 1. VISTRY SETUP
+ * ========================================================= */
+const vistryCanvas = document.getElementById("vistryCanvas");
+vistryCanvas.width = window.innerWidth;
+vistryCanvas.height = window.innerHeight;
 
-const canvas =
-    document.querySelector(
-        "#mapCanvas"
-    );
+const vistryVisual = new VistryVisual(vistryCanvas);
+const vistryState = new VistryState();
 
+// Create sample stories for Vistry
+const introStory = new VistryStory()
+    .add("start", {
+        type: "dialogue",
+        speaker: "Narator",
+        text: "Selamat datang di KuriWorld! Kamu berada di kota Banjarmasin.",
+        next: "d1"
+    })
+    .add("d1", {
+        type: "dialogue",
+        speaker: "Kuri",
+        text: "Ayo kita periksa peta sekolah untuk memulai petualangan hari ini.",
+        next: "end_dialogue"
+    })
+    .add("end_dialogue", { type: "end" });
 
-const mapScreen =
-    document.querySelector(
-        "#mapScreen"
-    );
+const schoolStory = new VistryStory()
+    .add("start", {
+        type: "dialogue",
+        speaker: "Kuri",
+        text: "Tiba-tiba bayangan misterius muncul dari balik gerbang!",
+        next: "d1"
+    })
+    .add("d1", {
+        type: "dialogue",
+        speaker: "Bayangan",
+        text: "Siapkan dirimu untuk bertarung!",
+        next: "end_dialogue"
+    })
+    .add("end_dialogue", { type: "end" });
 
+const morningStory = new VistryStory()
+    .add("start", {
+        type: "dialogue",
+        speaker: "Kuri",
+        text: "Kemenangan yang luar biasa! Pagi hari kembali damai.",
+        next: "end_dialogue"
+    })
+    .add("end_dialogue", { type: "end" });
 
-const mapName =
-    document.querySelector(
-        "#mapName"
-    );
+const gameOverStory = new VistryStory()
+    .add("start", {
+        type: "dialogue",
+        speaker: "Game Over",
+        text: "Kamu kalah dalam pertarungan...",
+        next: "end_dialogue"
+    })
+    .add("end_dialogue", { type: "end" });
 
+const vistryEngine = new VistryEngine({
+    story: introStory,
+    state: vistryState,
+    visual: vistryVisual
+});
 
-const loading =
-    document.querySelector(
-        "#loading"
-    );
-
-
-const placeModal =
-    document.querySelector(
-        "#placeModal"
-    );
-
-
-const placeContent =
-    document.querySelector(
-        "#placeContent"
-    );
-
-
-const placeClose =
-    document.querySelector(
-        "#placeClose"
-    );
-
-
-/*
- * =========================================================
- * STATE
- * =========================================================
- */
-
-let kuriMap = null;
-
-let currentMapData = null;
-
-
-/*
- * =========================================================
- * MAP CONFIG
- * =========================================================
- */
-
-const MAPS = {
-
-    sacred_st: {
-        name: "Sacred St",
-        json: "./maps/json/sacred_st.json",
-        image: "./maps/views/sacred.png"
-    },
-
-    hksn: {
-        name: "HKSN",
-        json: "./maps/json/hksn.json",
-        image: "./maps/views/hksn.png"
-    },
-
-    school_zone: {
-        name: "School Zone",
-        json: "./maps/json/school_zone.json",
-        image: "./maps/views/school-zone.png"
-    },
-
-    green_ville: {
-        name: "Green Ville",
-        json: "./maps/json/green_ville.json",
-        image: "./maps/views/green_ville.png"
-    },
-
-    florer_market: {
-        name: "Florer Market",
-        json: "./maps/json/florer_market.json",
-        image: "./maps/views/florer.png"
+// Advance Vistry on canvas click
+vistryCanvas.addEventListener("click", () => {
+    if (vistryEngine.running) {
+        vistryEngine.next();
     }
+});
 
+/* =========================================================
+ * 2. KURIMAP SETUP
+ * ========================================================= */
+const mapCanvas = document.getElementById("mapCanvas");
+const kuriMap = new KuriMap({
+    canvas: mapCanvas,
+    data: []
+});
+
+/* Loader function for KuriMap map data */
+async function mapLoader(mapId) {
+    const mapConfig = {
+        hksn: {
+            json: "./maps/json/hksn.json",
+            image: "./maps/views/hksn.png"
+        }
+    }[mapId];
+
+    if (!mapConfig) return null;
+
+    const res = await fetch(mapConfig.json);
+    const json = await res.json();
+
+    const img = new Image();
+    img.src = mapConfig.image;
+    await new Promise((resolve) => { img.onload = resolve; });
+
+    return {
+        image: img,
+        data: json.nodes || []
+    };
+}
+
+/* =========================================================
+ * 3. MANDSTRIKE SETUP
+ * ========================================================= */
+const mandStrikeEngine = new MandStrikeEngine();
+const battleLog = document.getElementById("battleLog");
+const btnAttack = document.getElementById("btnAttack");
+
+mandStrikeEngine.registerAction({
+    id: "strike",
+    name: "Strike",
+    type: "attack",
+    power: 20
+});
+
+mandStrikeEngine.on("damage", ({ attacker, target, damage }) => {
+    battleLog.innerHTML += `<p>⚔️ ${attacker.name} menyerang ${target.name} sebesar ${damage} damage! (${target.hp}/${target.maxHp} HP)</p>`;
+});
+
+mandStrikeEngine.on("battleEnd", (winner) => {
+    battleLog.innerHTML += `<p><strong>Pertarungan selesai! Pemenang: ${winner}</strong></p>`;
+});
+
+btnAttack.addEventListener("click", () => {
+    if (mandStrikeEngine.state.phase === "player") {
+        const actor = mandStrikeEngine.state.aliveActors()[0];
+        const enemy = mandStrikeEngine.state.aliveEnemies()[0];
+        if (actor && enemy) {
+            mandStrikeEngine.executeAction({
+                actorId: actor.id,
+                actionId: "strike",
+                targetId: enemy.id
+            });
+        }
+    }
+});
+
+/* =========================================================
+ * 4. KURIWORLD STORY JSON & ORCHESTRATION
+ * ========================================================= */
+const storyJSON = {
+    start_node_id: "intro",
+    nodes: {
+        intro: {
+            type: "story",
+            vistryStory: introStory,
+            next_node_id: "go_school"
+        },
+        go_school: {
+            type: "map",
+            map_id: "hksn",
+            routes: {
+                school_zone: "school_event"
+            }
+        },
+        school_event: {
+            type: "story",
+            vistryStory: schoolStory,
+            next_node_id: "dream_battle"
+        },
+        dream_battle: {
+            type: "battle",
+            actors: [
+                { id: 1, name: "Kuri", hp: 100, maxHp: 100, attack: 25, defense: 5 }
+            ],
+            enemies: [
+                { id: 2, name: "Shadow Monster", hp: 40, maxHp: 40, attack: 12, defense: 2, intent: { type: "attack", action: "strike", target: 1 } }
+            ],
+            win_node_id: "morning",
+            lose_node_id: "game_over"
+        },
+        morning: {
+            type: "story",
+            vistryStory: morningStory,
+            next_node_id: "end_game"
+        },
+        game_over: {
+            type: "story",
+            vistryStory: gameOverStory,
+            next_node_id: "end_game"
+        },
+        end_game: {
+            type: "end"
+        }
+    }
 };
 
-
-/*
- * =========================================================
- * START
- * =========================================================
- */
-
-loadMap(
-    "sacred_st"
-);
-
-
-/*
- * =========================================================
- * LOAD MAP
- * =========================================================
- */
-
-async function loadMap(
-    mapId
-) {
-
-    const config =
-        MAPS[mapId];
-
-
-    if (!config) {
-
-        console.error(
-            "Map tidak ditemukan:",
-            mapId
-        );
-
-        return;
-
-    }
-
-
-    loading.style.display =
-        "grid";
-
-
-    try {
-
-        /*
-         * Load JSON
-         */
-
-        const response =
-            await fetch(
-                config.json
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                `Failed loading ${config.json}`
-            );
-
-        }
-
-
-        const data =
-            await response.json();
-
-
-        currentMapData =
-            data;
-
-
-        /*
-         * Load image
-         */
-
-        const image =
-            await loadImage(
-                config.image
-            );
-
-
-        /*
-         * Bersihkan KuriMap lama
-         */
-
-        if (kuriMap) {
-
-            kuriMap.destroy();
-
-            /*
-             * HUD lama dihapus karena KuriMap
-             * membuatnya sendiri.
-             */
-
-            removeOldHUD();
-
-        }
-
-
-        /*
-         * Buat KuriMap
-         */
-
-        kuriMap =
-            new KuriMap({
-
-                canvas,
-
-                image,
-
-                data:
-                    data.nodes || []
-
-            });
-
-
-        /*
-         * OK
-         */
-
-        kuriMap.onOk(
-            place => {
-
-                handleSelection(
-                    place
-                );
-
-            }
-        );
-
-
-        /*
-         * Mount
-
-         */
-
-        kuriMap.mount();
-
-
-        /*
-         * Title
-
-         */
-
-        mapName.textContent =
-            data.name ||
-            config.name;
-
-
-        loading.style.display =
-            "none";
-
-
-    } catch (error) {
-
-        console.error(
-            error
-        );
-
-
-        loading.textContent =
-            "Gagal memuat map.";
-
-    }
-
-}
-
-
-/*
- * =========================================================
- * IMAGE LOADER
- * =========================================================
- */
-
-function loadImage(
-    src
-) {
-
-    return new Promise(
-        (
-            resolve,
-            reject
-        ) => {
-
-            const image =
-                new Image();
-
-
-            image.onload =
-                () => resolve(image);
-
-
-            image.onerror =
-                () => reject(
-                    new Error(
-                        `Failed loading image: ${src}`
-                    )
-                );
-
-
-            image.src =
-                src;
-
-        }
-    );
-
-}
-
-
-/*
- * =========================================================
- * SELECTION
- * =========================================================
- */
-
-async function handleSelection(
-    place
-) {
-
-    /*
-     * Direction
-     *
-     * Saat ini belum membuka Place.
-     * Direction nanti bisa dipakai untuk
-     * berpindah map.
-     */
-
-    if (
-        place.type === "direction"
-    ) {
-
-        console.log(
-            "Direction:",
-            place
-        );
-
-        /*
-         * Contoh:
-         *
-         * HKSN → school_zone
-         */
-
-        const destination =
-            place.id;
-
-
-        if (
-            MAPS[destination]
-        ) {
-
-            await loadMap(
-                destination
-            );
-
-        } else {
-
-            console.warn(
-                "Belum ada map tujuan:",
-                destination
-            );
-
-        }
-
-
-        return;
-    }
-
-
-    /*
-     * Place
-     */
-
-    if (
-        place.type === "place"
-    ) {
-
-        await openPlace(
-            place.id
-        );
-
-    }
-
-}
-
-
-/*
- * =========================================================
- * OPEN PLACE
- * =========================================================
- */
-
-async function openPlace(
-    placeId
-) {
-
-    /*
-     * places.js akan berisi:
-     *
-     * Places = {
-     *     smk4: {
-     *         id,
-     *         html,
-     *         css
-     *     }
-     * }
-     */
-
-
-    const place =
-        window.Places?.[placeId];
-
-
-    if (!place) {
-
-        console.warn(
-            "Place belum tersedia:",
-            placeId
-        );
-
-
-        /*
-         * Fallback untuk testing
-         */
-
-        placeContent.innerHTML = `
-
-            <div style="
-                min-height:100%;
-                padding:50px;
-                background:#171717;
-                color:white;
-                font-family:system-ui;
-            ">
-
-                <h1>
-                    ${escapeHTML(placeId)}
-                </h1>
-
-                <p>
-                    Place ini belum memiliki
-                    halaman prototipe.
-                </p>
-
-            </div>
-
-        `;
-
-
-        placeModal.classList.add(
-            "active"
-        );
-
-
-        return;
-
-    }
-
-
-    /*
-     * Inject CSS
-     */
-
-    applyPlaceCSS(
-        place.css || ""
-    );
-
-
-    /*
-     * Inject HTML
-     */
-
-    placeContent.innerHTML =
-        place.html || "";
-
-
-    /*
-     * Tampilkan modal
-     */
-
-    placeModal.classList.add(
-        "active"
-    );
-
-}
-
-
-/*
- * =========================================================
- * PLACE CSS
- * =========================================================
- */
-
-function applyPlaceCSS(
-    css
-) {
-
-    let style =
-        document.querySelector(
-            "#activePlaceCSS"
-        );
-
-
-    if (!style) {
-
-        style =
-            document.createElement(
-                "style"
-            );
-
-        style.id =
-            "activePlaceCSS";
-
-        document.head.appendChild(
-            style
-        );
-
-    }
-
-
-    style.textContent =
-        css;
-
-}
-
-
-/*
- * =========================================================
- * CLOSE PLACE
- * =========================================================
- */
-
-placeClose.addEventListener(
-    "click",
-    closePlace
-);
-
-
-placeModal.addEventListener(
-    "click",
-    event => {
-
-        if (
-            event.target === placeModal
-        ) {
-
-            closePlace();
-
-        }
-
-    }
-);
-
-
-document.addEventListener(
-    "keydown",
-    event => {
-
-        if (
-            event.key === "Escape"
-        ) {
-
-            if (
-                placeModal.classList.contains(
-                    "active"
-                )
-            ) {
-
-                closePlace();
-
-            }
-
-        }
-
-    }
-);
-
-
-function closePlace() {
-
-    placeModal.classList.remove(
-        "active"
-    );
-
-
-    /*
-     * Bersihkan Place.
-     */
-
-    placeContent.innerHTML = "";
-
-
-    /*
-     * Map kembali aktif.
-     */
-
-    if (kuriMap) {
-
-        kuriMap.fade = 0;
-
-        kuriMap.render();
-
-    }
-
-}
-
-
-/*
- * =========================================================
- * OLD HUD CLEANUP
- * =========================================================
- */
-
-function removeOldHUD() {
-
-    document
-        .querySelectorAll(
-            ".kurimap-navigation, .kurimap-ok, .kurimap-snackbar"
-        )
-        .forEach(
-            element => {
-                element.remove();
-            }
-        );
-
-}
-
-
-/*
- * =========================================================
- * ESCAPE HTML
- * =========================================================
- */
-
-function escapeHTML(
-    value
-) {
-
-    return String(value)
-
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-
-        .replace(
-            /</g,
-            "&lt;"
-        )
-
-        .replace(
-            />/g,
-            "&gt;"
-        )
-
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-
-}
+const kuriWorld = new KuriWorld({
+    vistry: vistryEngine,
+    kuriMap: kuriMap,
+    mandStrike: mandStrikeEngine,
+    mapLoader: mapLoader
+});
+
+/* Event Bindings */
+kuriWorld.on("nodeEnter", ({ nodeId, node }) => {
+    statusHeader.textContent = `Node: ${nodeId} | Type: ${node.type}`;
+    console.log(`[KuriWorld] Node enter: ${nodeId} (${node.type})`);
+});
+
+kuriWorld.on("storyStart", () => {
+    showScreen(storyScreen);
+});
+
+kuriWorld.on("mapOpen", () => {
+    showScreen(mapScreen);
+});
+
+kuriWorld.on("battleStart", () => {
+    battleLog.innerHTML = "<p>Pertarungan dimulai!</p>";
+    showScreen(battleScreen);
+});
+
+kuriWorld.on("end", () => {
+    showScreen(endScreen);
+});
+
+// Start KuriWorld
+kuriWorld.loadStory(storyJSON).start();
 
 </script>
-
 </body>
-
 </html>
