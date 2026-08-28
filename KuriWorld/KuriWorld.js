@@ -1,1299 +1,275 @@
 export class KuriWorld {
-
-    static STORAGE_KEY = "kuriverse-world-v1";
+    static STORAGE_KEY = "kuriworld_progress_v1";
 
     constructor(options = {}) {
+        this.storyData = options.story || null;
+        this.currentNodeId = null;
+        this.currentNode = null;
+        this.listeners = new Map();
 
-        this.options = {
-            autosave: true,
-            ...options
-        };
+        // Engine references
+        this.vistry = options.vistry || null;         // VistryEngine instance
+        this.kuriMap = options.kuriMap || null;       // KuriMap instance
+        this.mandStrike = options.mandStrike || null; // MandStrikeEngine instance
 
-        this.events = [];
+        // Helper callbacks / loaders
+        this.mapLoader = options.mapLoader || null;   // async function(map_id) => { image, data }
+        this.storageKey = options.storageKey || KuriWorld.STORAGE_KEY;
 
-        this.state = this.createDefaultState();
-
-        this.load();
+        this.running = false;
     }
 
+    /* =========================================================
+     * EVENT EMITTER
+     * ========================================================= */
 
-    /* =====================================================
-       DEFAULT WORLD
-       ===================================================== */
-
-    createDefaultState() {
-
-        return {
-
-            version: 1,
-
-            time: {
-
-                year: 2024,
-
-                month: 1,
-
-                day: 1,
-
-                hour: 6,
-
-                minute: 0
-            },
-
-
-            location: {
-
-                world: "banjarmasin",
-
-                map: "leaves_block",
-
-                place: "house"
-            },
-
-
-            flags: {},
-
-
-            variables: {},
-
-
-            inventory: [],
-
-
-            party: [],
-
-
-            meta: {
-
-                started: false,
-
-                playTime: 0,
-
-                lastSave: null
-            }
-        };
-    }
-
-
-    /* =====================================================
-       RESET
-       ===================================================== */
-
-    reset() {
-
-        this.state =
-            this.createDefaultState();
-
-        this.events = [];
-
-        this.save();
-
-        return this.state;
-    }
-
-
-    /* =====================================================
-       TIME
-       ===================================================== */
-
-    getTime() {
-
-        return {
-            ...this.state.time
-        };
-    }
-
-
-    setTime(data = {}) {
-
-        Object.assign(
-            this.state.time,
-            data
-        );
-
-        this.normalizeTime();
-
-        this.touch();
-
-        this.checkEvents();
-
-        return this.getTime();
-    }
-
-
-    advanceTime(minutes = 0) {
-
-        minutes =
-            Math.max(
-                0,
-                Math.floor(minutes)
-            );
-
-
-        if (minutes === 0) {
-            return this.getTime();
+    on(event, callback) {
+        if (!this.listeners.has(event)) {
+            this.listeners.set(event, new Set());
         }
-
-
-        this.state.time.minute +=
-            minutes;
-
-
-        this.state.meta.playTime +=
-            minutes;
-
-
-        this.normalizeTime();
-
-        this.touch();
-
-        this.checkEvents();
-
-
-        return this.getTime();
+        this.listeners.get(event).add(callback);
+        return () => this.off(event, callback);
     }
 
-
-    normalizeTime() {
-
-        let time =
-            this.state.time;
-
-
-        /*
-         * Menormalisasi menit
-         */
-
-        while (
-            time.minute >= 60
-        ) {
-
-            time.minute -= 60;
-
-            time.hour++;
-        }
-
-
-        while (
-            time.minute < 0
-        ) {
-
-            time.minute += 60;
-
-            time.hour--;
-        }
-
-
-        /*
-         * Menormalisasi jam
-         */
-
-        while (
-            time.hour >= 24
-        ) {
-
-            time.hour -= 24;
-
-            this.nextDay();
-        }
-
-
-        while (
-            time.hour < 0
-        ) {
-
-            time.hour += 24;
-
-            this.previousDay();
-        }
-
-
-        this.normalizeDate();
+    off(event, callback) {
+        this.listeners.get(event)?.delete(callback);
     }
 
-
-    nextDay() {
-
-        this.state.time.day++;
-
-        this.normalizeDate();
-    }
-
-
-    previousDay() {
-
-        this.state.time.day--;
-
-        this.normalizeDate();
-    }
-
-
-    normalizeDate() {
-
-        const days =
-            this.daysInMonth(
-                this.state.time.year,
-                this.state.time.month
-            );
-
-
-        while (
-            this.state.time.day > days
-        ) {
-
-            this.state.time.day -= days;
-
-            this.state.time.month++;
-
-
-            if (
-                this.state.time.month > 12
-            ) {
-
-                this.state.time.month = 1;
-
-                this.state.time.year++;
-            }
-        }
-
-
-        while (
-            this.state.time.day < 1
-        ) {
-
-            this.state.time.month--;
-
-
-            if (
-                this.state.time.month < 1
-            ) {
-
-                this.state.time.month = 12;
-
-                this.state.time.year--;
-            }
-
-
-            this.state.time.day +=
-                this.daysInMonth(
-                    this.state.time.year,
-                    this.state.time.month
-                );
-        }
-    }
-
-
-    daysInMonth(
-        year,
-        month
-    ) {
-
-        return new Date(
-            year,
-            month,
-            0
-        ).getDate();
-    }
-
-
-    getHour() {
-
-        return this.state.time.hour;
-    }
-
-
-    getMinuteOfDay() {
-
-        return (
-            this.state.time.hour * 60 +
-            this.state.time.minute
-        );
-    }
-
-
-    getDateString() {
-
-        const t =
-            this.state.time;
-
-        return [
-            t.year,
-            String(t.month).padStart(2, "0"),
-            String(t.day).padStart(2, "0")
-        ].join("-");
-    }
-
-
-    getTimeString() {
-
-        const t =
-            this.state.time;
-
-        return (
-            String(t.hour).padStart(2, "0") +
-            ":" +
-            String(t.minute).padStart(2, "0")
-        );
-    }
-
-
-    getDateTimeString() {
-
-        return (
-            this.getDateString() +
-            " " +
-            this.getTimeString()
-        );
-    }
-
-
-    getPeriod() {
-
-        const hour =
-            this.state.time.hour;
-
-
-        if (hour >= 5 && hour < 10)
-            return "morning";
-
-
-        if (hour >= 10 && hour < 15)
-            return "noon";
-
-
-        if (hour >= 15 && hour < 18)
-            return "afternoon";
-
-
-        if (hour >= 18 && hour < 22)
-            return "evening";
-
-
-        return "night";
-    }
-
-
-    /* =====================================================
-       LOCATION
-       ===================================================== */
-
-    getLocation() {
-
-        return {
-            ...this.state.location
-        };
-    }
-
-
-    setLocation(data = {}) {
-
-        Object.assign(
-            this.state.location,
-            data
-        );
-
-        this.touch();
-
-        this.checkEvents();
-
-        return this.getLocation();
-    }
-
-
-    /* =====================================================
-       FLAGS
-       ===================================================== */
-
-    getFlag(
-        key,
-        fallback = false
-    ) {
-
-        return (
-            key in this.state.flags
-                ? this.state.flags[key]
-                : fallback
-        );
-    }
-
-
-    setFlag(
-        key,
-        value = true
-    ) {
-
-        this.state.flags[key] =
-            value;
-
-        this.touch();
-
-        this.checkEvents();
-
-        return value;
-    }
-
-
-    hasFlag(key) {
-
-        return (
-            this.state.flags[key] === true
-        );
-    }
-
-
-    deleteFlag(key) {
-
-        delete this.state.flags[key];
-
-        this.touch();
-    }
-
-
-    /* =====================================================
-       VARIABLES
-       ===================================================== */
-
-    getVariable(
-        key,
-        fallback = null
-    ) {
-
-        return (
-            key in this.state.variables
-                ? this.state.variables[key]
-                : fallback
-        );
-    }
-
-
-    setVariable(
-        key,
-        value
-    ) {
-
-        this.state.variables[key] =
-            value;
-
-        this.touch();
-
-        this.checkEvents();
-
-        return value;
-    }
-
-
-    addVariable(
-        key,
-        amount
-    ) {
-
-        const current =
-            Number(
-                this.getVariable(
-                    key,
-                    0
-                )
-            );
-
-
-        return this.setVariable(
-            key,
-            current + amount
-        );
-    }
-
-
-    /* =====================================================
-       INVENTORY
-       ===================================================== */
-
-    addItem(item) {
-
-        this.state.inventory.push(
-            item
-        );
-
-        this.touch();
-    }
-
-
-    removeItem(itemId) {
-
-        const index =
-            this.state.inventory.findIndex(
-                item =>
-                    item.id === itemId
-            );
-
-
-        if (index === -1)
-            return false;
-
-
-        this.state.inventory.splice(
-            index,
-            1
-        );
-
-        this.touch();
-
-        return true;
-    }
-
-
-    hasItem(itemId) {
-
-        return this.state.inventory.some(
-            item =>
-                item.id === itemId
-        );
-    }
-
-
-    /* =====================================================
-       EVENT SCHEDULER
-       ===================================================== */
-
-    registerEvent(event) {
-
-        if (!event?.id) {
-
-            throw new Error(
-                "KuriWorld event membutuhkan id"
-            );
-        }
-
-
-        const exists =
-            this.events.some(
-                e =>
-                    e.id === event.id
-            );
-
-
-        if (exists) {
-
-            throw new Error(
-                `Event '${event.id}' sudah terdaftar`
-            );
-        }
-
-
-        this.events.push(
-            event
-        );
-
-
-        return event.id;
-    }
-
-
-    registerEvents(events = []) {
-
-        for (
-            const event of events
-        ) {
-
-            this.registerEvent(
-                event
-            );
-        }
-    }
-
-
-    unregisterEvent(id) {
-
-        this.events =
-            this.events.filter(
-                event =>
-                    event.id !== id
-            );
-    }
-
-
-    getEvents() {
-
-        return [
-            ...this.events
-        ];
-    }
-
-
-    checkEvents() {
-
-        const triggered = [];
-
-
-        for (
-            const event of this.events
-        ) {
-
-            if (
-                !this.matchTrigger(
-                    event
-                )
-            ) {
-
-                continue;
-            }
-
-
-            if (
-                !this.matchCondition(
-                    event
-                )
-            ) {
-
-                continue;
-            }
-
-
-            if (
-                event.once &&
-                this.hasFlag(
-                    `event:${event.id}`
-                )
-            ) {
-
-                continue;
-            }
-
-
-            this.executeEvent(
-                event
-            );
-
-
-            triggered.push(
-                event.id
-            );
-
-
-            if (event.once) {
-
-                this.setFlag(
-                    `event:${event.id}`,
-                    true
-                );
-            }
-        }
-
-
-        return triggered;
-    }
-
-
-    /* =====================================================
-       TRIGGER
-       ===================================================== */
-
-    matchTrigger(event) {
-
-        if (!event.trigger)
-            return true;
-
-
-        const trigger =
-            event.trigger;
-
-
-        switch (
-            trigger.type
-        ) {
-
-            case "time":
-
-                return this.matchTime(
-                    trigger
-                );
-
-
-            case "date":
-
-                return this.matchDate(
-                    trigger
-                );
-
-
-            case "location":
-
-                return this.matchLocation(
-                    trigger
-                );
-
-
-            case "enterPlace":
-
-                return (
-                    this.state.location.place ===
-                    trigger.place
-                );
-
-
-            case "flag":
-
-                return (
-                    this.getFlag(
-                        trigger.key
-                    ) === trigger.value
-                );
-
-
-            case "variable":
-
-                return this.matchVariable(
-                    trigger
-                );
-
-
-            case "always":
-
-                return true;
-
-
-            default:
-
-                return false;
-        }
-    }
-
-
-    /* =====================================================
-       TIME TRIGGER
-       ===================================================== */
-
-    matchTime(trigger) {
-
-        const current =
-            this.getMinuteOfDay();
-
-
-        if (
-            trigger.after != null &&
-            current < trigger.after
-        ) {
-
-            return false;
-        }
-
-
-        if (
-            trigger.before != null &&
-            current >= trigger.before
-        ) {
-
-            return false;
-        }
-
-
-        if (
-            trigger.at != null &&
-            current !== trigger.at
-        ) {
-
-            return false;
-        }
-
-
-        return true;
-    }
-
-
-    /* =====================================================
-       DATE TRIGGER
-       ===================================================== */
-
-    matchDate(trigger) {
-
-        const t =
-            this.state.time;
-
-
-        if (
-            trigger.year != null &&
-            t.year !== trigger.year
-        ) {
-
-            return false;
-        }
-
-
-        if (
-            trigger.month != null &&
-            t.month !== trigger.month
-        ) {
-
-            return false;
-        }
-
-
-        if (
-            trigger.day != null &&
-            t.day !== trigger.day
-        ) {
-
-            return false;
-        }
-
-
-        return true;
-    }
-
-
-    /* =====================================================
-       LOCATION TRIGGER
-       ===================================================== */
-
-    matchLocation(trigger) {
-
-        const location =
-            this.state.location;
-
-
-        if (
-            trigger.world != null &&
-            location.world !== trigger.world
-        ) {
-
-            return false;
-        }
-
-
-        if (
-            trigger.map != null &&
-            location.map !== trigger.map
-        ) {
-
-            return false;
-        }
-
-
-        if (
-            trigger.place != null &&
-            location.place !== trigger.place
-        ) {
-
-            return false;
-        }
-
-
-        return true;
-    }
-
-
-    /* =====================================================
-       VARIABLE TRIGGER
-       ===================================================== */
-
-    matchVariable(trigger) {
-
-        const value =
-            this.getVariable(
-                trigger.key
-            );
-
-
-        switch (
-            trigger.operator
-        ) {
-
-            case ">":
-                return value > trigger.value;
-
-            case ">=":
-                return value >= trigger.value;
-
-            case "<":
-                return value < trigger.value;
-
-            case "<=":
-                return value <= trigger.value;
-
-            case "!=":
-                return value !== trigger.value;
-
-            case "=":
-            case "==":
-                return value === trigger.value;
-
-            default:
-                return false;
-        }
-    }
-
-
-    /* =====================================================
-       CONDITION
-       ===================================================== */
-
-    matchCondition(event) {
-
-        if (
-            typeof event.condition !==
-            "function"
-        ) {
-
-            return true;
-        }
-
-
-        return Boolean(
-            event.condition(
-                this.state,
-                this
-            )
-        );
-    }
-
-
-    /* =====================================================
-       EVENT EXECUTION
-       ===================================================== */
-
-    executeEvent(event) {
-
-        if (
-            typeof event.action ===
-            "function"
-        ) {
-
-            return event.action(
-                this.state,
-                this
-            );
-        }
-
-
-        if (
-            Array.isArray(
-                event.action
-            )
-        ) {
-
-            for (
-                const action of event.action
-            ) {
-
-                this.executeAction(
-                    action
-                );
+    emit(event, ...args) {
+        const listeners = this.listeners.get(event);
+        if (listeners) {
+            for (const cb of listeners) {
+                cb(...args);
             }
         }
     }
 
+    /* =========================================================
+     * STORY MANAGEMENT
+     * ========================================================= */
 
-    /* =====================================================
-       DATA DRIVEN ACTION
-       ===================================================== */
+    loadStory(storyData) {
+        if (!storyData || typeof storyData !== "object" || !storyData.nodes) {
+            throw new Error("Invalid story data: Must contain 'nodes' object.");
+        }
+        this.storyData = storyData;
+        return this;
+    }
 
-    executeAction(action) {
+    start(startNodeId = null) {
+        if (!this.storyData) {
+            throw new Error("Cannot start KuriWorld without story data.");
+        }
 
-        switch (
-            action.type
-        ) {
+        const nodeId = startNodeId || this.storyData.start_node_id;
+        if (!nodeId || !this.storyData.nodes[nodeId]) {
+            throw new Error(`Start node "${nodeId}" not found in story.`);
+        }
 
-            case "setFlag":
+        this.running = true;
+        this.goto(nodeId);
+        return this;
+    }
 
-                this.setFlag(
-                    action.key,
-                    action.value
-                );
+    goto(nodeId) {
+        if (!this.running) return;
 
-                break;
+        const node = this.storyData.nodes[nodeId];
+        if (!node) {
+            throw new Error(`Story node "${nodeId}" not found.`);
+        }
 
+        this.currentNodeId = nodeId;
+        this.currentNode = node;
+        this.saveProgress();
 
-            case "setVariable":
+        this.emit("nodeEnter", { nodeId, node });
 
-                this.setVariable(
-                    action.key,
-                    action.value
-                );
-
-                break;
-
-
-            case "addVariable":
-
-                this.addVariable(
-                    action.key,
-                    action.value
-                );
-
-                break;
-
-
-            case "advanceTime":
-
-                this.advanceTime(
-                    action.minutes
-                );
-
-                break;
-
-
-            case "setTime":
-
-                this.setTime(
-                    action
-                );
-
-                break;
-
-
-            case "setLocation":
-
-                this.setLocation(
-                    action
-                );
-
-                break;
-
-
-            case "giveItem":
-
-                this.addItem(
-                    action.item
-                );
-
-                break;
-
-
-            case "removeItem":
-
-                this.removeItem(
-                    action.id
-                );
-
-                break;
-
-
+        switch (node.type) {
             case "story":
-
-                this.emit(
-                    "story",
-                    action.scene
-                );
-
+                this.handleStoryNode(node);
                 break;
-
-
-            case "battle":
-
-                this.emit(
-                    "battle",
-                    action.encounter
-                );
-
-                break;
-
-
             case "map":
-
-                this.emit(
-                    "map",
-                    action.map
-                );
-
+                this.handleMapNode(node);
                 break;
-
-
-            case "custom":
-
-                if (
-                    typeof action.run ===
-                    "function"
-                ) {
-
-                    action.run(
-                        this.state,
-                        this
-                    );
-                }
-
+            case "battle":
+                this.handleBattleNode(node);
                 break;
-
-
+            case "end":
+                this.handleEndNode(node);
+                break;
             default:
-
-                console.warn(
-                    "Unknown KuriWorld action:",
-                    action.type
-                );
+                throw new Error(`Unknown node type: ${node.type}`);
         }
     }
 
+    /* =========================================================
+     * NODE HANDLERS
+     * ========================================================= */
 
-    /* =====================================================
-       EVENTS / BRIDGE
-       ===================================================== */
+    handleStoryNode(node) {
+        this.emit("storyStart", node);
 
-    on(type, callback) {
+        if (this.vistry) {
+            // Update Vistry story if custom story is specified on the node
+            if (node.vistryStory) {
+                this.vistry.story = node.vistryStory;
+            }
 
-        if (!this.listeners) {
-            this.listeners = {};
-        }
+            if (this._vistryEndCleanup) {
+                this._vistryEndCleanup();
+                this._vistryEndCleanup = null;
+            }
 
-
-        if (!this.listeners[type]) {
-            this.listeners[type] = [];
-        }
-
-
-        this.listeners[type].push(
-            callback
-        );
-
-
-        return () => {
-
-            this.listeners[type] =
-                this.listeners[type]
-                    .filter(
-                        fn =>
-                            fn !== callback
-                    );
-        };
-    }
-
-
-    emit(type, data) {
-
-        const listeners =
-            this.listeners?.[type]
-            || [];
-
-
-        for (
-            const callback of listeners
-        ) {
-
-            callback(
-                data,
-                this.state
-            );
-        }
-    }
-
-
-    /* =====================================================
-       STATE
-       ===================================================== */
-
-    getState() {
-
-        return structuredClone(
-            this.state
-        );
-    }
-
-
-    setState(state) {
-
-        this.state =
-            structuredClone(
-                state
-            );
-
-        this.normalizeTime();
-
-        this.touch();
-
-        return this.getState();
-    }
-
-
-    /* =====================================================
-       SAVE / LOAD
-       ===================================================== */
-
-    save() {
-
-        this.state.meta.lastSave =
-            Date.now();
-
-
-        localStorage.setItem(
-            KuriWorld.STORAGE_KEY,
-            JSON.stringify(
-                this.state
-            )
-        );
-
-
-        return true;
-    }
-
-
-    load() {
-
-        const raw =
-            localStorage.getItem(
-                KuriWorld.STORAGE_KEY
-            );
-
-
-        if (!raw) {
-
-            this.save();
-
-            return false;
-        }
-
-
-        try {
-
-            const parsed =
-                JSON.parse(raw);
-
-
-            this.state = {
-                ...this.createDefaultState(),
-                ...parsed,
-
-                time: {
-                    ...this.createDefaultState().time,
-                    ...parsed.time
-                },
-
-                location: {
-                    ...this.createDefaultState().location,
-                    ...parsed.location
-                },
-
-                flags: {
-                    ...parsed.flags
-                },
-
-                variables: {
-                    ...parsed.variables
+            this._vistryEndCleanup = this.vistry.on("end", () => {
+                if (this._vistryEndCleanup) {
+                    this._vistryEndCleanup();
+                    this._vistryEndCleanup = null;
                 }
-            };
+                this.emit("storyEnd", node);
 
+                if (node.next_node_id) {
+                    this.goto(node.next_node_id);
+                }
+            });
 
-            return true;
-
-        } catch (error) {
-
-            console.error(
-                "KuriWorld load error:",
-                error
-            );
-
-
-            this.reset();
-
-            return false;
+            const startNode = node.start_dialogue_id || node.vistry_start_node || "start";
+            this.vistry.start(startNode);
+        } else {
+            // Passthrough if no Vistry instance attached
+            this.emit("storyEnd", node);
+            if (node.next_node_id) {
+                this.goto(node.next_node_id);
+            }
         }
     }
 
+    async handleMapNode(node) {
+        this.emit("mapOpen", node);
 
-    touch() {
+        if (this.kuriMap) {
+            if (this.mapLoader) {
+                try {
+                    const loadedMap = await this.mapLoader(node.map_id);
+                    if (loadedMap) {
+                        if (loadedMap.image) this.kuriMap.setImage(loadedMap.image);
+                        if (loadedMap.data) this.kuriMap.setData(loadedMap.data);
+                    }
+                } catch (err) {
+                    console.error(`[KuriWorld] Error loading map ${node.map_id}:`, err);
+                }
+            }
 
-        if (
-            this.options.autosave
-        ) {
+            this.kuriMap.onOk((selectedPlace) => {
+                this.handlePlaceSelected(node, selectedPlace);
+            });
 
-            this.save();
+            if (!this.kuriMap.mounted) {
+                this.kuriMap.mount();
+            } else {
+                this.kuriMap.select(0);
+            }
+        }
+    }
+
+    handlePlaceSelected(mapNode, place) {
+        this.emit("placeSelected", { mapNode, place });
+
+        if (mapNode.routes && mapNode.routes[place.id]) {
+            const nextNodeId = mapNode.routes[place.id];
+            this.goto(nextNodeId);
+        } else if (mapNode.next_node_id) {
+            this.goto(mapNode.next_node_id);
+        }
+    }
+
+    handleBattleNode(node) {
+        this.emit("battleStart", node);
+
+        if (this.mandStrike) {
+            if (Array.isArray(node.actions)) {
+                for (const action of node.actions) {
+                    this.mandStrike.registerAction(action);
+                }
+            }
+
+            if (this._mandStrikeEndCleanup) {
+                this._mandStrikeEndCleanup();
+                this._mandStrikeEndCleanup = null;
+            }
+
+            this._mandStrikeEndCleanup = this.mandStrike.on("battleEnd", (winner, state) => {
+                if (this._mandStrikeEndCleanup) {
+                    this._mandStrikeEndCleanup();
+                    this._mandStrikeEndCleanup = null;
+                }
+                this.emit("battleEnd", { winner, state, node });
+
+                if (winner === "actors") {
+                    if (node.win_node_id) {
+                        this.goto(node.win_node_id);
+                    }
+                } else {
+                    if (node.lose_node_id) {
+                        this.goto(node.lose_node_id);
+                    }
+                }
+            });
+
+            const actors = node.actors || node.battleData?.actors || [];
+            const enemies = node.enemies || node.battleData?.enemies || [];
+
+            this.mandStrike.start({ actors, enemies });
+        }
+    }
+
+    handleEndNode(node) {
+        this.running = false;
+        this.emit("end", node);
+    }
+
+    /* =========================================================
+     * LOCALSTORAGE PROGRESS
+     * ========================================================= */
+
+    saveProgress() {
+        try {
+            if (typeof localStorage !== "undefined") {
+                const progress = {
+                    currentNodeId: this.currentNodeId,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem(this.storageKey, JSON.stringify(progress));
+            }
+        } catch (e) {
+            console.warn("[KuriWorld] Unable to save progress to localStorage:", e);
+        }
+    }
+
+    loadProgress() {
+        try {
+            if (typeof localStorage !== "undefined") {
+                const raw = localStorage.getItem(this.storageKey);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (data.currentNodeId && this.storyData?.nodes[data.currentNodeId]) {
+                        return data.currentNodeId;
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn("[KuriWorld] Unable to load progress from localStorage:", e);
+        }
+        return null;
+    }
+
+    clearProgress() {
+        try {
+            if (typeof localStorage !== "undefined") {
+                localStorage.removeItem(this.storageKey);
+            }
+        } catch (e) {
+            console.warn("[KuriWorld] Unable to clear progress from localStorage:", e);
         }
     }
 }
